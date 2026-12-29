@@ -39,7 +39,10 @@ jobs:
 
       - name: Fetch main and extra-dicts tips
         run: |
-          git fetch origin main extra-dicts
+          # 显式写入 remote-tracking refs，不依赖 checkout 对其它分支的抓取行为。
+          git fetch origin \
+            "+refs/heads/main:refs/remotes/origin/main" \
+            "+refs/heads/extra-dicts:refs/remotes/origin/extra-dicts"
 
       - name: Fetch and validate upstream dictionaries
         env:
