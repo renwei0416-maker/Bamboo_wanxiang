@@ -58,4 +58,11 @@
 
 ## 6. 发布记录
 
-（完成 GitHub/CNB 建仓、首次推送与 CI 验证后补记。）
+记录日期：2026-12-29（Asia/Shanghai）。两个公开仓库已建立并完成首次推送，此后由 GitHub Actions 统一维护。
+
+- 远端：GitHub `https://github.com/renwei0416-maker/Bamboo_wanxiang`（权威仓库）与 CNB `https://cnb.cool/renwei.co/Bamboo_wanxiang`（镜像）。两者都只使用 `main`（默认）、`source`、`extra-dicts` 三个分支；不推 tag、不创建 Release。
+- 本次交付的 `main` = `67c087cc802684b48d8e9da1ea8ae438db606a0a`（126 文件，含唯一只属于仓库的 `.github/workflows/sync-dicts.yml`），`extra-dicts` = `0f9d8a4523a50883d8a046c074494d066b73e98a`（7 份可选分类词典、`catalog.json`、README、NOTICE、LICENSE、`.gitattributes`）。记录的 CI 运行时 `source` = `33fcd1910e85c02a757a0e287063018b9983606b`；之后仅本段发布记录文字另有提交，不改工具、数据或构建产物。
+- 发布产物：`Bamboo_wanxiang-0.3.0.zip` 30,497,419 B，SHA-256 `d7546987e3d8e27196b5e8ac46a5cb71443f7187665b54d86662afb951514500`；zip 125 条目，不含 workflow 文件，与 `dist/main` 中 125 个运行时/资源条目逐字节一致。
+- 自动同步：`.github/workflows/sync-dicts.yml` 已启用，`workflow_dispatch` 与每日 `43 19 * * *`（UTC，即北京时间次日 03:43）触发。它拉取 `amzxyz/rime-wanxiang-data` 的词典，按白名单更新 `source` 中 11 份内置词典与 7 份可选分类词典；有新内容时重新生成 `main`、zip 与 `extra-dicts`，运行全部单测、`verify --full`，再以同一份提交原子推送 GitHub，并镜像到 CNB。无内容变化时只验证工具链并确认远端一致，不产生空提交。方案/工具版本不由同步自动升级。
+- CI 实测：run `52526117136`（`workflow_dispatch`，head `67c087c`，<https://github.com/renwei0416-maker/Bamboo_wanxiang/actions/runs/52526117136>）完成且成功；Fetch、Prepare、Run unit tests（`Ran 16 tests in 17.080s`、OK）、Commit and publish 均成功，Verify --full 因 `dictionary content changed: false` 按设计跳过。日志 `Publish source=33fcd1910e85c02a757a0e287063018b9983606b main=67c087cc802684b48d8e9da1ea8ae438db606a0a extra-dicts=0f9d8a4523a50883d8a046c074494d066b73e98a`。推送后 `git ls-remote --heads` 确认 GitHub 与 CNB 的 `main`、`source`、`extra-dicts` 三个分支均指向同一提交。更早一次 run `52525803883` 也成功，验证了无变化时对 GitHub 与 CNB 的镜像推送；CNB 令牌保存在 GitHub Actions Secret `CNB_TOKEN`，不写入仓库。
+- 尚未观察到的真实情况：本次及上次 CI 都因上游词典快照无变化而走了 `changed=false` 分支；`changed=true` 时生成提交并推送的整条在线路径尚待上游下一次实际更新验证。其组成步骤（快照生成、本地应用、构建、单测、完整校验、双远端同提交镜像）已分别实测，因此不应把无变化运行表述为已验证自动提交路径。
