@@ -16,7 +16,7 @@
 
 ## 2. main 的 Base 运行时 vs 上游 Base
 
-main 根方案文件 = 上游 Base 运行时子集 95 文件 + 本仓库 `wanxiang_bamboo.dict.yaml` = 96。
+main 根方案文件 = 上游 Base 运行时子集 95 文件 + 本仓库 `wanxiang_bamboo.dict.yaml` = 96。其中 `sources/upstream/base/dicts/` 的 11 份词典已被 `rime-wanxiang-data@wanxiang` 的上游日更数据更新（5 份字节不同于 v18.4.3 标签的旧词典快照，6 份未变），所以 main 的运行时字节不等同于标签归档；其余运行时文件仍来自标签来源。
 
 | 差异 | 数量 | 说明 |
 | --- | ---: | --- |
@@ -24,10 +24,11 @@ main 根方案文件 = 上游 Base 运行时子集 95 文件 + 本仓库 `wanxia
 | `wanxiang_t9.schema.yaml`、`wanxiang_t9i.schema.yaml` | 2 文件各 1 行 | `dictionary: wanxiang_lite` → `dictionary: wanxiang`。上游 Base 子集不含 `wanxiang_lite`（它是上游 Lite 构建才有的词典）；不改会让 T9 方案指向不存在的词典。 |
 | `wanxiang.dict.yaml` | 1 行 | `import_tables` 的 `...` 前增加 `- wanxiang_bamboo`。 |
 | `wanxiang_bamboo.dict.yaml` | 新增 1 文件 | 空增量层（表头 + `...`，本仓库版本 0.1.0）。 |
-| `default.yaml`、`wanxiang.schema.yaml`、`wanxiang_algebra.yaml`、其余 lua/opencc/词库等 | — | 与上游源逐字节一致（hash 见 `upstream.lock.json`）。Base 默认只启用 `wanxiang`。 |
-| main 额外文件 | 29 | `index.yaml`、`manifest.json`、`README.md`、`NOTICE.md`、`LICENSE`、`.gitattributes`、`.gitignore`、9 `codes/*.yaml`、9 `chaifen/*.txt`、4 `variants/wanxiang-pro/*`、以及根运行时以外的上述文件；**不是**上游方案的一部分，不参与 Rime 加载。 |
+| 11 份上游内置词典（`abbrev cuoyin diming duoyin en jichu mingren mixed t9_abbrev yiren zi`） | 11 文件 | 来自 `rime-wanxiang-data@wanxiang` 日更数据（见 `dicts_snapshot`），可能不同于 v18.4.3 标签中的旧词典；`sources/upstream/base/dicts/` 存当前规范字节，旧标签字节可在上游归档和 Git 历史中追溯。 |
+| `default.yaml`、`wanxiang.schema.yaml`、`wanxiang_algebra.yaml`、其余 lua/opencc/文件等 | — | 与该基准（标签原件或本次锁定的数据快照）逐字节一致（hash 见 `upstream.lock.json`）。Base 默认只启用 `wanxiang`。 |
+| main 额外非运行时文件 | 30 | `manifest.json`、`README.md`、`NOTICE.md`、`LICENSE`、`.gitattributes`、`.gitignore`（6）、`bamboo/index.yaml`（1）、9 `bamboo/codes/*.yaml`、9 `bamboo/chaifen/*.txt`、4 `bamboo/variants/wanxiang-pro/*`、`.github/workflows/sync-dicts.yml`（1）；96 运行时 + 30 = 126 物理文件。其中 manifest 与 workflow 不进 zip；**都不是**上游方案的一部分，不参与 Rime 加载。 |
 
-main 根还有本仓库自己的 `NOTICE.md`、`LICENSE`（取自上游/CC BY 4.0）、`version.txt`（上游 18.4.3，未改）。
+main 根还有本仓库自己的 `NOTICE.md`、`LICENSE`（含取自上游的 CC BY 4.0 许可文本）、`version.txt`（上游 18.4.3，未改）。
 
 ### T9/T9i 说明
 
@@ -44,16 +45,16 @@ main 根还有本仓库自己的 `NOTICE.md`、`LICENSE`（取自上游/CC BY 4.
 | `common_files` | 72 | main 中 Base 与 Pro 共用部分（lua、opencc 编译字典、公共词库、custom 公共项、weasel.yaml 等） |
 | Pro 模板 | 4 | `default.yaml`、`wanxiang_pro.schema.yaml`、`wanxiang_pro.dict.yaml`、`custom/wanxiang_pro.custom.yaml` |
 | 注入生成的词库 | 7 | `dicts/{cuoyin,diming,duoyin,jichu,mingren,yiren,zi}.pro.dict.yaml` |
-| 拆分表 | 1 | `chaifen/chaifen_<aux>.txt` → `lua/data/chaifen.txt` |
+| 拆分表 | 1 | `bamboo/chaifen/chaifen_<aux>.txt` → `lua/data/chaifen.txt` |
 
 与上游包相比：
 
 1. **不包含 Base 专属文件**（24 个）：Base 主 schema/dict、`default.yaml`、未注入的 7 个 Base 词库、T9/T9i 三件套、`wanxiang_abbrev_t9.dict.yaml`、`custom/wanxiang.custom.yaml`、`custom_phrase.txt`、Base 的 `lua/data/chaifen.txt` 占位、5 个 opencc 文本源。Pro 用 Pro default/schema/dict 与生成词库替代。Pro 整包里不会出现 T9 文件（与上游 Pro 整包一致，Pro 的 schema_list 只有 `wanxiang_pro`）。
-2. **7 个 `.pro.dict.yaml` 不在 main 中**：main 只保存 Base 词库 + 规范源 + 模板；部署时由 `deploy.py` 生成，字节与锁文件 `generated_reference` 一致、并与与标签一致的七个上游 Pro 整包对应文件一致。wx/zrm 的 Release 旧快照不用于对照（它们 ≠ 标签生成结果），标签生成结果 = 本仓库生成结果。
+2. **7 个 `.pro.dict.yaml` 不在 main 中**：main 只保存 Base 词库 + 规范源 + 模板；部署时由 `deploy.py` 生成，字节与锁文件当前 `generated_reference` 一致。历史上 v18.4.3 参考与标签一致的七个上游 Pro 整包对应文件一致；wx/zrm 的 Release 旧快照不用于对照（它们 ≠ 标签生成结果），标签生成结果 = 本仓库生成结果。当前内置词典已经由上游日更数据更新，当前参考随之重算；这不等同于重新完成一次注入算法的上游对照。
 3. **模板**：`default.yaml`、`wanxiang_pro.schema.yaml`、`custom/wanxiang_pro.custom.yaml` 与上游模板字节一致；`wanxiang_pro.dict.yaml` = 上游模板 + `import_tables` 的 `...` 前加 `- wanxiang_bamboo`。
 4. **`custom/` 位置**：模板中的 `custom/wanxiang_pro.custom.yaml` 在部署输出仍是 `custom/` 下的样例；Rime 实际读取根部的 `*.custom.yaml`/`*.schema.yaml` 覆盖。是否复制/改名由宿主负责（与上游包把用户 custom 示例放 `custom/` 的惯例一致）。
-5. **本仓库元数据**：Pro 输出不带 index/manifest/codes/chaifen/variants/README 等；这些留在 main 与宿主手中，渲染输出只含方案文件。
-6. **版本**：上游 `version.txt` 18.4.3；本仓库 `index.yaml`/zip 版本 0.2.0，方案根 `version.txt` 保持 18.4.3。
+5. **本仓库元数据**：Pro 输出不带 `bamboo/`、manifest、README 或 `.github/` 等；这些留在 main 与宿主手中，渲染输出只含方案文件。
+6. **版本**：上游 `version.txt` 18.4.3；本仓库 `bamboo/index.yaml`/zip 版本 0.3.0（日更词典不递增），方案根 `version.txt` 保持 18.4.3。
 
 ## 4. 辅助码与词库注入
 
@@ -64,5 +65,5 @@ main 根还有本仓库自己的 `NOTICE.md`、`LICENSE`（取自上游/CC BY 4.
 
 ## 5. 上游许可与来源记录
 
-- 上游仓库与数据仓库均为 CC BY 4.0；本仓库未拷贝 `rime-wanxiang-data` 的代码/数据，也没有再分发九个上游 Pro 整包或 Release 资产。仅将标签运行时文件、模板、CSV、静态拆表及其必要派生结果纳入仓库；原文署名/许可见 `NOTICE.md`、`LICENSE` 与 `upstream.lock.json`。
+- 上游仓库与数据仓库均为 CC BY 4.0；本仓库保存标签运行时文件、模板、CSV、静态拆表及其必要派生结果，并从 `rime-wanxiang-data` 同步 11 份内置词库与 7 份可选分类的原始数据。没有再分发九个上游 Pro 整包或 Release 整包资产；署名/许可见 `NOTICE.md`、`LICENSE` 与 `upstream.lock.json`。
 - 所有上游来源 SHA-256、资产对照、生成物期望哈希均在 `upstream.lock.json` 中，可逐项复核。

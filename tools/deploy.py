@@ -2,11 +2,12 @@
 # -*- coding: utf-8 -*-
 """Bamboo_wanxiang 方案渲染/校验参考工具（source 分支工具，不随 main 分发）。
 
-main 分支根目录就是一套可直接放进 Rime 的万象 Base 方案，并附带：
-  * index.yaml：部署目标、共用文件、Base 独有文件、Pro 差异与九套辅助码资源；
-  * codes/<aux>.yaml：九套辅助码规范源（YAML，目标版本按需读取）；
-  * chaifen/chaifen_<aux>.txt：九份拆分表；
-  * variants/wanxiang-pro/：Pro 的四个公共模板文件。
+main 分支根目录就是一套可直接放进 Rime 的万象 Base 方案，并附带
+`bamboo/` 资源目录（其中的路径均按 main 根目录书写）：
+  * bamboo/index.yaml：部署目标、共用文件、Base 独有文件、Pro 差异与九套辅助码资源；
+  * bamboo/codes/<aux>.yaml：九套辅助码规范源（YAML，目标版本按需读取）；
+  * bamboo/chaifen/chaifen_<aux>.txt：九份拆分表；
+  * bamboo/variants/wanxiang-pro/：Pro 的四个公共模板文件。
 
 部署结果不是静态提交在 main 里，而是读取 main 按目标渲染：
   * wanxiang-base：common_files + base_only_files，是完整可用的万象 Base；
@@ -40,7 +41,7 @@ if str(TOOLS) not in sys.path:
 
 import yaml_subset
 
-INDEX_FILE = "index.yaml"
+INDEX_FILE = "bamboo/index.yaml"
 PRO_SCHEMA = "wanxiang_pro"
 BASE_SCHEMA = "wanxiang"
 
@@ -168,7 +169,7 @@ def build_plan(main_dir: Path, index: dict, target_id: str, aux: Optional[str] =
     assert aux_item is not None
     overlay_dir = index["pro_overlay_dir"]
     if not _safe_rel(overlay_dir) or not _safe_rel(index["aux_chaifen_target"]):
-        raise DeployError("index.yaml 的 pro_overlay_dir 或 aux_chaifen_target 非法")
+        raise DeployError("bamboo/index.yaml 的 pro_overlay_dir 或 aux_chaifen_target 非法")
     for rel in index["pro_overlay_files"]:
         if not _safe_rel(rel):
             raise DeployError(f"非法 Pro 模板相对路径: {rel!r}")
@@ -220,7 +221,7 @@ def render(main_dir: Path, target_id: str, out_dir: Path, aux: Optional[str] = N
     if target["kind"] == "pro":
         assert aux_item is not None
         if not sep:
-            raise DeployError("index.yaml 的 aux_inject_separator 为空")
+            raise DeployError("bamboo/index.yaml 的 aux_inject_separator 为空")
         aux_map, _source_column = _load_aux_map(main_dir, aux_item)
     prepare_out(out)
     warnings: List[str] = []
@@ -455,13 +456,13 @@ def cmd_verify(args: argparse.Namespace) -> int:
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Bamboo_wanxiang 方案渲染/校验参考工具")
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--main", required=True, help="main 分支目录（含 index.yaml）")
+    common.add_argument("--main", required=True, help="main 分支目录（含 bamboo/index.yaml）")
     sub = ap.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("list", parents=[common], help="列出部署目标与辅助码")
     p.set_defaults(func=cmd_list)
 
-    p = sub.add_parser("render", parents=[common], help="按 main/index.yaml 渲染一个目标到空目录")
+    p = sub.add_parser("render", parents=[common], help="按 main/bamboo/index.yaml 渲染一个目标到空目录")
     p.add_argument("--target", required=True)
     p.add_argument("--aux", help="Pro 辅助码：zrm/wx/...（Base 不需要）")
     p.add_argument("--out", required=True)

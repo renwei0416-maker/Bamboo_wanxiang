@@ -5,7 +5,7 @@
 只处理本仓库的规范文件：
   * sources/auxiliary/index.yaml      （bamboo-aux-index/1）
   * sources/auxiliary/codes/<aux>.yaml（bamboo-aux-codes/2）
-  * main 根目录 index.yaml            （bamboo.wanxiang.index/1）
+  * main 根目录 bamboo/index.yaml     （bamboo.wanxiang.index/2）
 
 这不是通用 YAML 解析器。值为标量、标量流式列表 [a, b] 或双引号字符串；
 块映射只有一层。这样 source 分支可以保持纯 YAML、可读、可 diff，而读取
@@ -20,7 +20,7 @@ from typing import Any
 
 INDEX_FORMAT = "bamboo-aux-index/1"
 CODES_FORMAT = "bamboo-aux-codes/2"
-SCHEME_INDEX_FORMAT = "bamboo.wanxiang.index/1"
+SCHEME_INDEX_FORMAT = "bamboo.wanxiang.index/2"
 
 _SCHEME_SCALAR_KEYS = (
     "format",

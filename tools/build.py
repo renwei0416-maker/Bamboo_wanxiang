@@ -11,8 +11,9 @@
 设计：
   * source 是唯一手工维护分支；main 是生成物，不手工改。
   * main 根目录就是一套完整可用的 Rime 万象 Base 方案（含 wanxiang_bamboo
-    增量词库）；并附带 index.yaml、九套辅助码 YAML/拆分表和 Pro 四模板。
-  * 部署时按 index.yaml 选择 wanxiang-base 或 wanxiang-pro；Pro 用所选辅助码
+    增量词库）；并附带 bamboo/ 资源目录：index.yaml、九套辅助码 YAML/拆分表
+    和 Pro 四模板。资源路径全部按 main 根目录书写。
+  * 部署时按 bamboo/index.yaml 选择 wanxiang-base 或 wanxiang-pro；Pro 用所选辅助码
     注入 Base 的七个词库并替换 lua/data/chaifen.txt，不把九套词库提交进 main。
 """
 from __future__ import annotations
@@ -49,7 +50,12 @@ LOCK_PATH = ROOT / "upstream.lock.json"
 MANIFEST_FILE = "manifest.json"
 FORMAT_MANIFEST = "bamboo.wanxiang.manifest/3"
 EXCLUDED_FROM_MAIN = {"README.md", "AGENTS.md"}  # 上游说明文件；根 README 由模板生成
-PRO_OVERLAY_DIR = "variants/wanxiang-pro"
+RESOURCE_DIR = "bamboo"
+INDEX_FILE = f"{RESOURCE_DIR}/index.yaml"
+PRO_OVERLAY_DIR = f"{RESOURCE_DIR}/variants/wanxiang-pro"
+SYNC_WORKFLOW_FILE = ".github/workflows/sync-dicts.yml"
+# 仓库自动化文件属于 main 分支，但不属于方案内容：不进清单、zip 与部署结果。
+REPOSITORY_FILES = frozenset({SYNC_WORKFLOW_FILE})
 ZIP_DATE_TIME = (2020, 1, 1, 0, 0, 0)
 PRO_DICT_BASES = ("cuoyin", "diming", "duoyin", "jichu", "mingren", "yiren", "zi")
 
@@ -91,6 +97,12 @@ PRO_OVERLAY_FILES = frozenset(
         "custom/wanxiang_pro.custom.yaml",
     }
 )
+# 每日同步只允许更新这些内置词典；新增上游词典不会自动进入 main。
+BUILTIN_DICT_IDS = (
+    "abbrev", "cuoyin", "diming", "duoyin", "en", "jichu",
+    "mingren", "mixed", "t9_abbrev", "yiren", "zi",
+)
+DICTS_SNAPSHOT_FORMAT = "bamboo.wanxiang.dicts-snapshot/1"
 
 
 def sha256_file(path: Path) -> str:
@@ -169,6 +181,49 @@ def verify_lock_source() -> tuple[dict, List[str]]:
     lock = load_json(LOCK_PATH)
     if lock.get("format") != "bamboo.upstream.lock/2":
         errors.append("upstream.lock.json format 不是 bamboo.upstream.lock/2")
+    snapshot = lock.get("dicts_snapshot")
+    if not isinstance(snapshot, dict) or snapshot.get("format") != DICTS_SNAPSHOT_FORMAT:
+        errors.append(f"upstream.lock.json dicts_snapshot format 不是 {DICTS_SNAPSHOT_FORMAT}")
+    else:
+        if snapshot.get("repository") != "amzxyz/rime-wanxiang-data" or snapshot.get("ref") != "wanxiang":
+            errors.append("dicts_snapshot 的词库来源或 ref 不是约定的 amzxyz/rime-wanxiang-data@wanxiang")
+        if not re.fullmatch(r"[0-9a-f]{40}", str(snapshot.get("commit", ""))):
+            errors.append("dicts_snapshot.commit 不是 40 位小写十六进制")
+        builtin = snapshot.get("builtin")
+        if not isinstance(builtin, dict) or set(builtin) != set(BUILTIN_DICT_IDS):
+            errors.append("dicts_snapshot.builtin 的词典 id 集合与内置 11 个不一致")
+        else:
+            for name in BUILTIN_DICT_IDS:
+                entry = builtin.get(name) or {}
+                rel = f"dicts/{name}.dict.yaml"
+                path = BASE / "dicts" / f"{name}.dict.yaml"
+                if entry.get("path") != rel:
+                    errors.append(f"dicts_snapshot.builtin[{name}].path 不是 {rel}")
+                if not path.is_file():
+                    errors.append(f"内置词典缺失: sources/upstream/base/{rel}")
+                else:
+                    if path.stat().st_size != entry.get("size"):
+                        errors.append(f"sources/upstream/base/{rel} 的大小与 dicts_snapshot 不一致")
+                    if sha256_file(path) != entry.get("sha256"):
+                        errors.append(f"sources/upstream/base/{rel} 的 SHA-256 与 dicts_snapshot 不一致")
+        actual_dicts = {p.name[:-len('.dict.yaml')] for p in (BASE / "dicts").glob("*.dict.yaml")}
+        if actual_dicts != set(BUILTIN_DICT_IDS):
+            errors.append("sources/upstream/base/dicts 的文件集合与内置 11 个词典不一致")
+        extras = snapshot.get("extras")
+        if not isinstance(extras, list) or not extras:
+            errors.append("dicts_snapshot.extras 不是非空列表")
+        else:
+            ids = [item.get("id") for item in extras if isinstance(item, dict)]
+            if len(ids) != len(extras) or len(ids) != len(set(ids)) or any(i in BUILTIN_DICT_IDS for i in ids):
+                errors.append("dicts_snapshot.extras 的 id 非法或重复")
+            for item in extras:
+                if not isinstance(item, dict) or not item.get("name"):
+                    errors.append("dicts_snapshot.extras 条目缺少 name")
+                    continue
+                if item.get("path") != f"dicts/{item.get('id')}.dict.yaml":
+                    errors.append(f"dicts_snapshot.extras[{item.get('id')}].path 非法")
+                if not re.fullmatch(r"[0-9a-f]{64}", str(item.get("sha256", ""))) or not isinstance(item.get("size"), int):
+                    errors.append(f"dicts_snapshot.extras[{item.get('id')}] 的 size/sha256 非法")
     for key in ("auxiliary_source", "auxiliary_generator"):
         entry = lock.get(key, {})
         path = ROOT / entry.get("path", "")
@@ -204,6 +259,9 @@ def check_source() -> Tuple[dict, List[str]]:
         "NOTICE.md",
         ".gitattributes",
         ".gitignore",
+        SYNC_WORKFLOW_FILE,
+        "sources/templates/README.extra.md",
+        "sources/templates/NOTICE.extra.md",
     ):
         if not (ROOT / rel).is_file():
             errors.append(f"缺少 {rel}")
@@ -224,7 +282,7 @@ def _base_rels() -> set[str]:
 
 
 def build_index(lock: dict) -> dict:
-    """根据 source 推导 main 的 bamboo.wanxiang.index/1。"""
+    """根据 source 推导 main 的 bamboo.wanxiang.index/2。"""
     src_index = yaml_subset.load_index(AUX / "index.yaml")
     if [item["aux"] for item in src_index["variants"]] != list(migrate_aux.SCHEMES):
         raise RuntimeError("sources/auxiliary/index.yaml 的 aux 顺序/集合不是预期的 9 个")
@@ -247,8 +305,8 @@ def build_index(lock: dict) -> dict:
                 "name": item["name"],
                 "title": item["title"],
                 "source_column": item["source_column"],
-                "codes": item["codes"],
-                "chaifen": item["chaifen"],
+                "codes": f"{RESOURCE_DIR}/{item['codes']}",
+                "chaifen": f"{RESOURCE_DIR}/{item['chaifen']}",
             }
         )
     generated = [
@@ -288,12 +346,15 @@ def build_index(lock: dict) -> dict:
     }
 
 
-def render_main_readme(index: dict) -> str:
+def render_main_readme(index: dict, lock: dict) -> str:
     template = (TEMPLATES / "README.main.md").read_text(encoding="utf-8")
+    snapshot = lock["dicts_snapshot"]
     replacements = {
         "{{BAMBOO_VERSION}}": index["version"],
         "{{WANXIANG_VERSION}}": index["wanxiang_version"],
         "{{UPSTREAM_COMMIT}}": index["upstream_commit"],
+        "{{DICTS_SNAPSHOT_COMMIT}}": snapshot["commit"],
+        "{{DICTS_SNAPSHOT_DATE}}": snapshot["synced_at"][:10],
     }
     for key, value in replacements.items():
         template = template.replace(key, value)
@@ -303,7 +364,7 @@ def render_main_readme(index: dict) -> str:
 
 
 def build_main(out: Path, lock: dict) -> dict:
-    """在 out（空目录）下生成 main 根：标准 Base 方案 + index/codes/chaifen/variants。"""
+    """在 out（空目录）下生成 main 根：标准 Base 方案 + bamboo/ 资源目录。"""
     index = build_index(lock)
     # 1) Base 运行时（去上游 README/AGENTS；根 README 生成）。
     copied_base = 0
@@ -327,7 +388,7 @@ def build_main(out: Path, lock: dict) -> dict:
     )
     bamboo_src = (BAMBOO / "wanxiang_bamboo.dict.yaml").read_bytes().decode("utf-8")
     write_text(out / "wanxiang_bamboo.dict.yaml", set_dict_version(bamboo_src, "wanxiang_bamboo.dict.yaml"))
-    # 3) 四份 Pro 模板放到 variants/wanxiang-pro；其中 pro 词库入口加 Bamboo 导入。
+    # 3) 四份 Pro 模板放到 bamboo/variants/wanxiang-pro；其中 pro 词库入口加 Bamboo 导入。
     for src in sorted(PRO.rglob("*")):
         if not src.is_file():
             continue
@@ -336,22 +397,23 @@ def build_main(out: Path, lock: dict) -> dict:
         if rel == "wanxiang_pro.dict.yaml":
             write_text(
                 dst,
-                add_bamboo_import(src.read_bytes().decode("utf-8"), "variants/wanxiang-pro/wanxiang_pro.dict.yaml"),
+                add_bamboo_import(src.read_bytes().decode("utf-8"), f"{PRO_OVERLAY_DIR}/wanxiang_pro.dict.yaml"),
             )
         else:
             copy_file(src, dst)
     # 4) 九套辅助码规范源 YAML 与拆分表（Pro 词库不在这里生成）。
     for item in index["auxiliary"]:
         aux = item["aux"]
-        copy_file(AUX / item["codes"], out / "codes" / f"{aux}.yaml")
-        copy_file(AUX / item["chaifen"], out / "chaifen" / Path(item["chaifen"]).name)
-    # 5) 根文档/仓库元数据 + index.yaml + 生成 README。
+        copy_file(AUX / f"codes/{aux}.yaml", out / Path(*item["codes"].split("/")))
+        copy_file(AUX / f"chaifen/chaifen_{aux}.txt", out / Path(*item["chaifen"].split("/")))
+    # 5) 根文档/仓库元数据 + bamboo/index.yaml + 生成 README；同步 workflow 只属于仓库。
     for name in ("LICENSE", "NOTICE.md", ".gitattributes", ".gitignore"):
         copy_file(ROOT / name, out / name)
-    write_text(out / "index.yaml", yaml_subset.dump_scheme_index(index))
-    write_text(out / "README.md", render_main_readme(index))
-    # 6) manifest.json（清单本身除外）。
-    files = deploy_manifest_entries(out, exclude=(MANIFEST_FILE,))
+    copy_file(ROOT / SYNC_WORKFLOW_FILE, out / SYNC_WORKFLOW_FILE)
+    write_text(out / INDEX_FILE, yaml_subset.dump_scheme_index(index))
+    write_text(out / "README.md", render_main_readme(index, lock))
+    # 6) manifest.json（清单本身与仓库自动化文件除外，二者都不进 zip）。
+    files = deploy_manifest_entries(out, exclude=(MANIFEST_FILE, *sorted(REPOSITORY_FILES)))
     manifest = {
         "format": FORMAT_MANIFEST,
         "id": "bamboo-wanxiang",
@@ -360,7 +422,7 @@ def build_main(out: Path, lock: dict) -> dict:
         "generated": True,
         "license": "CC-BY-4.0",
         "upstream": upstream_info(lock),
-        "index": "index.yaml",
+        "index": INDEX_FILE,
         "targets": [
             {key: t[key] for key in ("id", "kind", "title", "default")} for t in index["deploy_targets"]
         ],
@@ -456,14 +518,15 @@ def _verify_layout(main_dir: Path, index: dict, errors: List[str]) -> None:
         if p.is_file() and p.relative_to(main_dir).as_posix() != ".git" and not p.relative_to(main_dir).as_posix().startswith(".git/")
     }
     declared = set(index["common_files"]) | set(index["base_only_files"])
-    resource_prefixes = ("codes/", "chaifen/", index["pro_overlay_dir"] + "/")
-    meta_names = {MANIFEST_FILE, "index.yaml", "README.md", "NOTICE.md", "LICENSE", ".gitignore", ".gitattributes"}
+    resource_prefixes = (RESOURCE_DIR + "/",)
+    meta_names = {MANIFEST_FILE, INDEX_FILE, "README.md", "NOTICE.md", "LICENSE", ".gitignore", ".gitattributes"}
     extra = sorted(
         rel
         for rel in all_actual
         if rel not in declared
         and rel not in meta_names
         and not any(rel.startswith(prefix) for prefix in resource_prefixes)
+        and rel not in REPOSITORY_FILES
     )
     if extra:
         errors.append(f"main 含 index 未声明的运行时文件 {len(extra)} 个: {', '.join(extra[:5])}")
@@ -522,6 +585,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         if p.is_file()
         and p.relative_to(main_dir).as_posix() not in (MANIFEST_FILE, ".git")
         and not p.relative_to(main_dir).as_posix().startswith(".git/")
+        and p.relative_to(main_dir).as_posix() not in REPOSITORY_FILES
     }
     extras = sorted(actual - listed)
     if extras:
@@ -532,8 +596,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
         errors.append(f"index: {exc}")
         index = None
     if index is not None:
-        if manifest.get("index") != "index.yaml":
-            errors.append("manifest.index 不是 index.yaml")
+        if manifest.get("index") != INDEX_FILE:
+            errors.append(f"manifest.index 不是 {INDEX_FILE}")
         if manifest.get("targets") != [
             {key: t[key] for key in ("id", "kind", "title", "default")} for t in index["deploy_targets"]
         ]:
@@ -588,12 +652,12 @@ def _verify_full(main_dir: Path, manifest: dict, index: dict) -> List[str]:
             cha = sha256_file(out / "lua" / "data" / "chaifen.txt")
             if ref.get("chaifen", {}).get(aux) != cha:
                 errors.append(f"full wanxiang-pro/{aux}: lua/data/chaifen.txt 与参考 SHA-256 不一致")
-            # 目标里不应出现任何 index/codes/chaifen/variants 资源。
+            # 目标里不应出现任何 bamboo/ 资源。
             extras = sorted(
                 p.relative_to(out).as_posix()
                 for p in out.rglob("*")
                 if p.is_file()
-                and p.relative_to(out).as_posix().split("/")[0] in ("codes", "chaifen", "variants", "index.yaml")
+                and p.relative_to(out).as_posix().split("/")[0] == RESOURCE_DIR
             )
             if extras:
                 errors.append(f"full wanxiang-pro/{aux}: 目标含不该部署的资源: {', '.join(extras[:5])}")
@@ -605,10 +669,7 @@ def _verify_full(main_dir: Path, manifest: dict, index: dict) -> List[str]:
                     for p in base_out.rglob("*")
                     if p.is_file()
                     and (
-                        p.relative_to(base_out).as_posix().startswith("variants/")
-                        or p.relative_to(base_out).as_posix().startswith("codes/")
-                        or p.relative_to(base_out).as_posix().startswith("chaifen/")
-                        or p.relative_to(base_out).as_posix() == "index.yaml"
+                        p.relative_to(base_out).as_posix().startswith(RESOURCE_DIR + "/")
                         or p.name.endswith(".pro.dict.yaml")
                     )
                 )
@@ -626,6 +687,8 @@ def write_zip(src_dir: Path, zip_path: Path, version: str) -> None:
                 continue
             rel = path.relative_to(src_dir).as_posix()
             if rel == ".git" or rel.startswith(".git/"):
+                continue
+            if rel in REPOSITORY_FILES:
                 continue
             info = zipfile.ZipInfo(prefix + rel, date_time=ZIP_DATE_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -652,7 +715,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("check-source", help="校验锁文件、辅助码规范源与 source 元数据")
     p.set_defaults(func=cmd_check_source)
-    p = sub.add_parser("main", help="生成 main 分支内容（标准 Base 方案 + index/codes/chaifen/variants + 清单）")
+    p = sub.add_parser("main", help="生成 main 分支内容（标准 Base 方案 + bamboo/ 资源 + 清单）")
     p.add_argument("--out", required=True, help="输出目录；必须为空或不存在")
     p.set_defaults(func=cmd_main)
     p = sub.add_parser("verify", help="校验 main 目录；--full 还会渲染两个目标与九个辅助码")

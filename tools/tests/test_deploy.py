@@ -64,12 +64,12 @@ class MainDeployTests(unittest.TestCase):
         listed = {entry["path"] for entry in self.manifest["files"]}
         for required in (
             "README.md", "NOTICE.md", "LICENSE", ".gitattributes", ".gitignore",
-            "index.yaml", "default.yaml", "wanxiang.schema.yaml",
+            "bamboo/index.yaml", "default.yaml", "wanxiang.schema.yaml",
             "wanxiang_t9.schema.yaml", "wanxiang_bamboo.dict.yaml",
-            "codes/zrm.yaml", "chaifen/chaifen_zrm.txt",
-            "variants/wanxiang-pro/default.yaml",
-            "variants/wanxiang-pro/wanxiang_pro.schema.yaml",
-            "variants/wanxiang-pro/custom/wanxiang_pro.custom.yaml",
+            "bamboo/codes/zrm.yaml", "bamboo/chaifen/chaifen_zrm.txt",
+            "bamboo/variants/wanxiang-pro/default.yaml",
+            "bamboo/variants/wanxiang-pro/wanxiang_pro.schema.yaml",
+            "bamboo/variants/wanxiang-pro/custom/wanxiang_pro.custom.yaml",
         ):
             self.assertIn(required, listed)
         for forbidden in ("AGENTS.md", "docs/ARCHITECTURE.md", "tools/deploy.py",
@@ -84,13 +84,19 @@ class MainDeployTests(unittest.TestCase):
             p.relative_to(self.main_dir).as_posix()
             for p in self.main_dir.rglob("*")
             if p.is_file() and p.name != "manifest.json"
+            and p.relative_to(self.main_dir).as_posix() not in build.REPOSITORY_FILES
         }
         self.assertEqual(actual, listed)
+        for rel in build.REPOSITORY_FILES:
+            self.assertTrue((self.main_dir / rel).is_file(), rel)
+            self.assertNotIn(rel, listed)
+        for old in ("index.yaml", "codes", "chaifen", "variants"):
+            self.assertFalse((self.main_dir / old).exists(), old)
         readme = (self.main_dir / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("{{", readme)
         self.assertNotIn("}}", readme)
         self.assertIn("Bamboo_wanxiang", readme)
-        self.assertIn("index.yaml", readme)
+        self.assertIn("bamboo/index.yaml", readme)
         # main 只携带 Base 方案、规范源与 Pro 模板，不得夹带生成后的 Pro 词库或已选拆分表。
         self.assertEqual(list((self.main_dir / "dicts").glob("*.pro.dict.yaml")), [])
         self.assertFalse((self.main_dir / "bundle").exists())
@@ -138,9 +144,9 @@ class MainDeployTests(unittest.TestCase):
         self.assertRegex(base_dict, r"(?m)^\s*-\s*wanxiang_bamboo\b")
         bamboo = out / "wanxiang_bamboo.dict.yaml"
         self.assertTrue(bamboo.is_file() and bamboo.stat().st_size > 0)
-        self.assertIn('version: "0.2.0"', bamboo.read_text(encoding="utf-8"))
+        self.assertIn(f'version: "{self.version}"', bamboo.read_text(encoding="utf-8"))
         self.assertTrue((out / "custom" / "wanxiang.custom.yaml").is_file())
-        for metadata in ("index.yaml", "manifest.json", "codes", "chaifen", "variants"):
+        for metadata in ("bamboo", "index.yaml", "manifest.json", "codes", "chaifen", "variants"):
             self.assertFalse((out / metadata).exists(), metadata)
 
     def test_pro_zrm_render_matches_reference_hashes(self):
@@ -171,11 +177,11 @@ class MainDeployTests(unittest.TestCase):
         self.assertEqual(deploy.sha256_file(out / "lua" / "data" / "chaifen.txt"),
                          ref["chaifen"]["zrm"])
         self.assertEqual((out / "lua" / "data" / "chaifen.txt").read_bytes(),
-                         (self.main_dir / "chaifen" / "chaifen_zrm.txt").read_bytes())
+                         (self.main_dir / "bamboo" / "chaifen" / "chaifen_zrm.txt").read_bytes())
         jichu = (out / "dicts" / "jichu.pro.dict.yaml").read_text(encoding="utf-8")
         self.assertIn("\tā;", jichu)
         self.assertIn(";ek ", jichu)
-        for metadata in ("index.yaml", "manifest.json", "codes", "chaifen", "variants"):
+        for metadata in ("bamboo", "index.yaml", "manifest.json", "codes", "chaifen", "variants"):
             self.assertFalse((out / metadata).exists(), metadata)
 
     def test_inject_aux_codes_and_passthrough(self):

@@ -1,103 +1,81 @@
-# Bamboo_wanxiang {{BAMBOO_VERSION}}（main 方案包）
+# Bamboo_wanxiang {{BAMBOO_VERSION}} · main 标准方案包
 
-本目录是一套可直接使用的 **万象拼音（Rime / 小狼毫 Weasel）方案数据包**，同时附带生成九种 Pro 辅助码版本所需的资源。它不是 amzxyz 的官方仓库；上游来源、署名和许可见 [`NOTICE.md`](NOTICE.md) 与 [`LICENSE`](LICENSE)。
+这是可直接部署到 Rime/小狼毫用户目录的**万象拼音 Base 标准根**。`main` 分支根目录本身就是完整方案：`default.yaml`、`wanxiang*` 方案与九份 Pro 模板、`lua/`、`opencc/`、`dicts/`、`colors/` 等运行时文件都在这里。没有 bundle、覆盖包或 profiles 中间层。
 
-- 万象数据基准：上游 `amzxyz/rime-wanxiang` **{{WANXIANG_VERSION}}** 标签树（commit `{{UPSTREAM_COMMIT}}`）。
-- 本包版本：**{{BAMBOO_VERSION}}**。`main` 是生成物，请勿手工编辑；生成器、测试和详细文档在 source 分支。
+- **方案版本**：Bamboo_wanxiang `{{BAMBOO_VERSION}}`
+- **万象基准**：上游 `amzxyz/rime-wanxiang` v18.4.3（`{{WANXIANG_VERSION}}`，commit `{{UPSTREAM_COMMIT}}`）
+- **内置词库快照**：`rime-wanxiang-data` `{{DICTS_SNAPSHOT_COMMIT}}`（`{{DICTS_SNAPSHOT_DATE}}` 同步）
+- **许可证**：上游 CC BY 4.0，见 [NOTICE.md](NOTICE.md) 与 [LICENSE](LICENSE)
 
-## 目录结构
+## 直接部署 Base
 
-```text
-# 根目录：一套完整的万象拼音 Base 方案，同时也是 Pro 的公共文件来源
-default.yaml                     Base 默认配置（只启用 wanxiang；T9/T9i 文件保留、默认不启用）
-wanxiang.schema.yaml             万象标准版主方案
-wanxiang.dict.yaml               Base 系统词库入口（已导入 wanxiang_bamboo）
-wanxiang_bamboo.dict.yaml        BambooIME 增量词库（version: "{{BAMBOO_VERSION}}"）
-wanxiang_t9.schema.yaml          T9 九键方案（dictionary 引用已修复为 wanxiang）
-wanxiang_t9i.schema.yaml         T9i 九键方案（同上）
-...                              其余万象方案、词库、lua、opencc 等上游 Base 文件
-version.txt                      上游万象版本标识（{{WANXIANG_VERSION}}）
+1. 关闭正在使用该用户目录的 Rime/小狼毫进程（或确认部署会触发其重新加载）。
+2. 把本目录的**全部内容**复制到小狼毫的用户资料目录；不要另建一层 `Bamboo_wanxiang/` 外壳。通常该目录是 `%APPDATA%\Rime`，实际以“小狼毫 → 用户资料夹”为准。
+3. 不要删除目录中已有的 `*.userdb/`（用户词典）或自己的自定义文件。若覆盖时提示同名文件，确认是旧版方案文件后再替换。
+4. 启动小狼毫并执行“重新部署”。默认 `default.yaml` 只启用 `wanxiang`，应能直接用默认方案输入。
+5. 不满意时可回退：覆盖前备份用户目录（至少保留 `default.yaml`、`installation.yaml`、`*.custom.yaml` 和 `*.userdb/`）。
 
-index.yaml                       ★ 方案索引：部署目标、Base/Pro 文件划分、辅助码路径
-manifest.json                    本包文件清单（路径、字节数、SHA-256）
-codes/<aux>.yaml                 九套辅助码规范源（未注入的明文 YAML）
-chaifen/chaifen_<aux>.txt        九份对应拆分表
-variants/wanxiang-pro/           Pro 的四个公共模板文件（见下）
-README.md / NOTICE.md / LICENSE  说明、署名、许可
-```
+本仓库不是安装器，也不由构建脚本改写你现有的小狼毫设置。
 
-`variants/wanxiang-pro/` 下是四份 Pro 模板：
+## 目录里有什么
 
-```text
-default.yaml                            Pro 默认配置（启用 wanxiang_pro）
-wanxiang_pro.schema.yaml                Pro 主方案
-wanxiang_pro.dict.yaml                  Pro 系统词库入口（已导入 wanxiang_bamboo）
-custom/wanxiang_pro.custom.yaml         Pro 自定义配置
-```
-
-## Base：直接使用
-
-根目录的运行时文件就是完整的万象 Base 方案。把下列文件按原目录结构放进单独的 Rime 用户数据目录，然后让 Rime 重新部署（例如小狼毫的“重新部署”）即可：
-
-- `index.yaml` 的 `common_files`（两个目标共用）；
-- `index.yaml` 的 `base_only_files`（Base 独有，含 Base 的 `default.yaml` 与空的 `lua/data/chaifen.txt`）。
-
-**不要**把 `index.yaml`、`manifest.json`、`README.md`、`NOTICE.md`、`LICENSE`、`.gitignore`、`.gitattributes`、`codes/`、`chaifen/`、`variants/` 复制到 Rime 用户目录；它们不是方案运行时文件，由部署器/应用读取。
-
-Base 相对上游的改动只有：
-
-- 修复 `wanxiang_t9.schema.yaml` / `wanxiang_t9i.schema.yaml` 中不存在的 `dictionary: wanxiang_lite` → `wanxiang`；
-- `wanxiang.dict.yaml` 的 `import_tables` 末尾加入 `wanxiang_bamboo`；
-- 加入 `wanxiang_bamboo.dict.yaml`（BambooIME 增量词库，独立文件，未改上游词条）；
-- 去掉上游说明文档（`README.md`、`AGENTS.md` 换成这里的 README）。
-
-T9/T9i 不在独立部署目标中：它们是 Base 运行时的一部分，默认配置只启用 `wanxiang`。需要时在部署目录的 `default.yaml` 中把 `schema_list` 下 `wanxiang_t9` / `wanxiang_t9i` 行取消注释（或自行加入），重新部署（触发 Rime 维护）后再切换到对应方案；不改 `schema_list` 的话它们不会出现在方案菜单里。`wanxiang_t9i` 引用的 `t9_processor` 需要带该扩展的内核，官方 librime 1.19.0 只见日志报错但候选仍可用；详见 source 分支的 `docs/VERIFICATION.md`。
-
-## Pro：按辅助码在部署时生成
-
-Pro 不预先提交九份词库，而是用 `index.yaml` 和 `codes/<aux>.yaml` 现场生成。对所选辅助码 `<aux>`：
-
-1. **公共文件**：复制 `index.yaml` 的 `common_files`。
-2. **Pro 模板**：把 `variants/wanxiang-pro/` 下的文件按相对路径放到目标根（即 `default.yaml`、`wanxiang_pro.schema.yaml`、`wanxiang_pro.dict.yaml`、`custom/wanxiang_pro.custom.yaml` 会覆盖/替代 Base 对应位置）。
-3. **生成 7 个 Pro 词库**：按 `index.yaml` 的 `pro_generated_dicts`，读取 `dicts/<name>.dict.yaml`（Base 词库）与 `codes/<aux>.yaml`（该辅助码表），对每个词条按汉字注入辅助码，写成 `dicts/<name>.pro.dict.yaml`。七个词库是 `cuoyin`、`diming`、`duoyin`、`jichu`、`mingren`、`yiren`、`zi`。注入规则与上游 `aux_go.py` 相同：每个拼音音节后加 `;` 与该字的辅助码；多候选读法用 `,` 连接；一个词只有部分位置有码时其余位置留空。`aux_inject_separator` 在 `index.yaml` 中为 `;`。
-4. **替换拆分表**：把 `chaifen/chaifen_<aux>.txt` 复制为 `lua/data/chaifen.txt`（`aux_chaifen_target`）。
-
-**不要**复制 Base 独有文件（`base_only_files`，例如 Base 的 `wanxiang.schema.yaml`、`wanxiang.dict.yaml`、未注入的 `dicts/zi.dict.yaml` 等）到 Pro 输出；Pro 用 `wanxiang_pro.*` 与 `.pro.dict.yaml`。
-
-可用辅助码（`<aux>`）：
-
-| aux | 名称 |
+| 路径 | 作用 |
 | --- | --- |
-| `zrm` | 自然码 |
-| `wx` | 万象 |
-| `moqi` | 墨奇 |
-| `flypy` | 野鹤 |
-| `tiger` | 虎码首末 |
-| `wubi` | 五笔前2 |
-| `hanxin` | 汉心码 |
-| `shouyou` | 首右 |
-| `shyplus` | 首右Plus |
+| `default.yaml`、`wanxiang_t9.schema.yaml`、`wanxiang_t9i.schema.yaml` | 默认选择与 T9/T9i 方案定义 |
+| `wanxiang*.schema.yaml`、`wanxiang*.dict.yaml` | 主技能方案、九个 Pro 模板与词典 |
+| `dicts/`、`wanxiang_bamboo.dict.yaml` | 上游内置词典、空增量词库 |
+| `bamboo/index.yaml`、`bamboo/codes/`、`bamboo/variants/` | 本仓库方案清单、九套辅助码与 Pro 模板元数据 |
+| `bamboo/chaifen/` | 九套辅助码拆分表（生成 Pro 时使用） |
+| `lua/`、`opencc/`、`colors/`、`grammar/` 等 | 万象运行时资源 |
+| `bamboo/index.yaml`、`manifest.json` | 清单与交付文件 SHA-256 校验 |
+| `.github/workflows/sync-dicts.yml` | GitHub 每日自动同步/镜像工作流；属于自动化元数据，不参与 Rime 运行 |
 
-> 辅助码版本决定注入词库的编码与拆分表；Pro 四模板沿用上游，`wanxiang_pro.custom.yaml` 的默认辅助码选项仍为自然码。首次部署后在 Rime 方案设置中选择实际使用的辅助码，或由部署应用按所选 `<aux>` 调整用户配置。
+`default.yaml` 只启用 `wanxiang`。`wanxiang_t9.schema.yaml` 和 `wanxiang_t9i.schema.yaml` 文件始终随包提供，但**不是默认部署目标**：需要在 `default.yaml` 的 `schema_list` 取消对应条目的注释，保存后触发 Rime“重新部署”，才能出现并选择 T9/T9i。
 
-**`index.yaml` 关键字段**：`deploy_targets` 给出 `wanxiang-base` / `wanxiang-pro` 与各自 `kind`；`common_files`、`base_only_files` 划分根目录运行时文件；`pro_overlay_dir` 指定 Pro 模板目录；`pro_generated_dicts` 是「源词库 → 生成词库」七对映射；`auxiliary` 列出每套辅助码的 `codes` 与 `chaifen` 路径；`aux_chaifen_target` 是 Pro 拆分表落点。
+T9 系列是上游原样方案，本仓库只修过通用词典引用。`wanxiang_t9i.schema.yaml` 引用的 `t9_processor` 在官方 librime 1.19.0 中会记录创建错误；隔离实测仍能出候选。若需要严格的 T9i 高级行为，请以对应版本的小狼毫实测为准，不要仅凭探针结果认定完全支持。
 
-## 参考部署器（在 source 分支）
+## 九个 Pro 变体：部署时生成，不预提交
 
-本 `main` 分支不带可执行工具；source 分支的 `tools/deploy.py` 是纯 Python 标准库的参考实现，读取本包的 `index.yaml` 做渲染与校验。辅助码注入的规范实现在该工具内，应用可按同一规则独立实现。
+`main` 自带 Pro 的九份模板与运行时公共文件，但**没有预生成九套或任何一套 `dicts/*.pro.dict.yaml`**。需要某个辅助码的 Pro 方案时，在自己的维护目录用本仓库源码（`source` 分支）现场渲染到一个**空输出目录**：
 
-```
-python tools/deploy.py list   --main <本包目录>
-python tools/deploy.py render --main <本包目录> --target wanxiang-base --out <空目录>
-python tools/deploy.py render --main <本包目录> --target wanxiang-pro --aux zrm --out <空目录>
-python tools/deploy.py verify --main <本包目录> --target wanxiang-pro --aux zrm --dir <已渲染目录>
+```powershell
+python tools/deploy.py render --main <main目录> --target wanxiang-pro --aux zrm --out <空目录>
 ```
 
-渲染结果不包含 `index.yaml`、`codes/`、`chaifen/`、`variants/`，也不写 `.bamboo-*` 状态文件；切换版本、备份、回滚和写入真实用户目录由调用方负责。
+`--aux` 可取 `zrm`（自然码）、`wx`（小鹤）、`moqi`（魔奇）、`flypy`（飞扬）、`tiger`（虎码）、`wubi`（五笔）、`hanxin`（汉心）、`shouyou`（手悠）、`shyplus`（双形+）。该命令：
 
-## 许可与来源
+- 复制公共运行时文件，并用 `bamboo/variants/wanxiang-pro/` 下四份模板覆盖；
+- 按 `bamboo/codes/<aux>.yaml` 给 `cuoyin`、`diming`、`duoyin`、`jichu`、`mingren`、`yiren`、`zi` 七份核心词库注入该辅助码的编码，生成七份 `dicts/*.pro.dict.yaml`；
+- 将 `bamboo/chaifen/chaifen_<aux>.txt` 放到输出的 `lua/data/chaifen.txt`。
 
-- 万象上游 `amzxyz/rime-wanxiang` 采用 **CC BY 4.0**；原许可证见 [`LICENSE`](LICENSE)，来源、署名、修改说明与辅助码数据许可说明见 [`NOTICE.md`](NOTICE.md)。
-- 上游 GitHub v18.4.3 Release 的 `rime-wanxiang-base.zip` 与 `wx`/`zrm` 两个 Pro 整包内嵌旧快照；本包以 **v18.4.3 标签树**为数据基准，核对记录保存在 source 分支（`upstream.lock.json`、`docs/UPSTREAM_DIFF.md`）。
-- 九套辅助码源数据来自上游 `custom/aux_code.csv`；生成规则来自上游 `aux_go.py`。本包未修改辅助码表内容。
-- 查询/帮助：<https://github.com/amzxyz/rime-wanxiang>。
+把这一个空目录**作为完整用户目录**部署。`wanxiang_pro` 默认辅助码选项仍是自然码；`--aux` 不会自动改你已有的用户配置，选择别的辅助码后请在方案设置里切换对应选项。不要将九个变体叠加到同一个目录。
+
+没有预提交 Pro 词库，是因为它们体积较大且可由固定数据确定性生成；`build` 的 `verify --full` 会对九个变体的生成结果逐个校验，而不是把它们当成仓库文件交付。
+
+## 数据、版本与每日同步
+
+- 九套辅助码、拆分表与 Pro 模板来自万象 `v18.4.3` 固定提交，只随 Bamboo 版本发版更新，不在每日更新范围内。
+- 11 份内置词典数据（`sources/upstream/base/dicts/*.dict.yaml`）来自 `amzxyz/rime-wanxiang-data` 的 `wanxiang` 分支。本仓库通过 GitHub Actions `sync-dicts` 每日 03:43（Asia/Shanghai）检查一次：校验通过才自动提交到 `source`、重建 `main` 与标准发布 zip、同步 `extra-dicts` 分支，并把三个分支原样镜像到 GitHub 与 CNB。上游未变时不会产生空提交；失败时保留上一次验证通过的版本，不发布半成品。也可在 GitHub 手动运行该 workflow。
+- 自动同步只改词典数据和 `upstream.lock.json`、重建 `main`，**不提高 Bamboo 的版本号**。方案版本只在人工发布新版本时变化。当前内置词典快照见上面的“内置词库快照”一行，精确提交与每个文件 SHA-256 见本包 `index.yaml` 和 `manifest.json`；九套 Pro 的参考哈希记录在 `source` 分支的 `upstream.lock.json`。
+- 每天只保证稳定版本的词典数据保持最新，不会自动改为跟踪上游的 `main`/`latest` 方案码。`{{BAMBOO_VERSION}}` 的运行时方案、模板和脚本始终是固定快照。
+
+## 附加分类词库：默认不启用
+
+`extra-dicts` 分支只提供七份可选、独立分类的附加词典数据及目录（`shici`、`wuzhong`、`huaxue`、`yaopin`、`yixue`、`fangyan`、`taifeng`），来自 `rime-wanxiang-data` 的 `extra-dicts.json`/`extra-dicts/`。它们不是第二套方案，不放入 `main`，默认也**不会被 Rime 加载**。
+
+需要时取用其中某个 `.dict.yaml` 及对应目录信息，把文件放到 Rime 用户目录可加载的位置，并在**自己的**方案词典的 `import_tables` 中引用；这属于自定义集成，可能触发重新部署与重新计算词频。请自行保留原方案配置备份。也可从 GitHub 或 CNB 分支页面浏览/下载：
+
+- GitHub：`https://github.com/renwei0416-maker/Bamboo_wanxiang/tree/extra-dicts`
+- CNB：`https://cnb.cool/renwei.co/Bamboo_wanxiang/-/tree/extra-dicts`
+
+## 校验
+
+```powershell
+python tools/build.py verify --main <main目录> --full
+```
+
+`manifest.json` 记录 124 个交付文件（运行时、资源、说明与 `bamboo/` 元数据）的 SHA-256，不包含 `manifest.json` 自身和 `.github/` 下的自动化文件；`bamboo/index.yaml` 记录版本、条目、文件数与词典快照。发布 zip 内的 125 个条目都有 `Bamboo_wanxiang-<版本>/` 前缀，解包后应与 `main` 根（除仅用于 GitHub 自动化的 `.github/`）逐字节一致。`main` 没有本仓库的 `tools/`、`sources/` 与开发文档；需要运行校验或生成 Pro 时，请使用 `source` 分支的源码检出，并在其中把 `<main目录>` 指向已检出/解压的 `main`。
+
+## 来源与许可
+
+万象上游为 `amzxyz/rime-wanxiang`（tag `v18.4.3`）与词库仓库 `amzxyz/rime-wanxiang-data`；原始许可证、署名与改动说明见 [NOTICE.md](NOTICE.md)、[LICENSE](LICENSE)。本仓库是独立分发的方案打包与生成工具，不代表上游官方认可。

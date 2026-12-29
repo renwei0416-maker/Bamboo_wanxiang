@@ -11,7 +11,7 @@
    python tools\build.py main --out build\tmp\main-check
    python tools\build.py verify --main build\tmp\main-check --full
    ```
-3. 如改 `README.md`/`NOTICE.md`/模板/schema/dict/lua 等会进入 main 的内容，必须重新生成并覆盖既有 `dist/main`（先确认旧目录可删，再删）。`dist/`、`build/` 不入 source 版本库。
+3. 如改 README/NOTICE 模板、辅助码、Pro 模板、schema/dict/lua 等会进入 main 的内容，必须重新生成 `dist/main` 与 zip（先确认旧目录可删，再删）。`dist/`、`build/` 不入 source 版本库。
 4. 不手工改 `main` 分支文件；任何生成物与 `source` 不一致时，以 `source` 重新 build 并 diff 修复源。
 5. `upstream.lock.json` 的 hash/备注若随改动更新，必须重跑 `check-source`；不要只改文档声称某 hash 而实际文件未变。
 
@@ -29,7 +29,27 @@ git worktree remove ..\Bamboo_wanxiang-main
 
 首次/重建 main 若要保留独立根而不带旧历史，可在临时目录 `git init`、`git add -A`、`git commit`、再把其 commit fetch 进主仓并 `git update-ref refs/heads/main <new-commit>`（旧 main 仍可由 reflog/对象找回）。这种“换根”之后首次推远端 main 需要 `--force-with-lease`，要与远端核对并取得授权；`source` 分支永远不要 force。
 
-提交信息保持中文、单行或短正文，说明是重新生成而非手改。推送 `main` 与 `source` 到 GitHub/CNB 需用户明确授权与已配置凭据；当前本地仓库没有远端。
+提交信息保持中文、单行或短正文，说明是重新生成而非手改。推送 `main`、`source`、`extra-dicts` 到 GitHub/CNB 需用户明确授权与已配置凭据。仓库地址为 <https://github.com/renwei0416-maker/Bamboo_wanxiang> 与 <https://cnb.cool/renwei.co/Bamboo_wanxiang>；本地已配置 `origin` 与 `cnb` 两个远端。
+
+## 每日词典同步（自动）
+
+`.github/workflows/sync-dicts.yml` 在 GitHub 的 `main` 上每日运行（cron 19:43 UTC，约北京时间 03:43），也可手动 `workflow_dispatch`。它在一台 runner 中完成：
+
+1. 用 `tools/sync_dicts.py fetch --cache <dir>` 抓取 `amzxyz/rime-wanxiang-data@wanxiang` 的 11 份内置词典与 `extra-dicts.json` 的 7 份可选白名单，并逐文件校验大小、SHA-256 与 Rime 词典结构。缓存目录不入库。
+2. `apply --cache <dir> --out <out>` 生成新 main、zip 与 extra-dicts 树；比较内容决定是否更新。无变化时仍保留快照用于镜像。
+3. 若 `source` 的词典或锁快照变化，提交并推送；用新 source 构建 main，force-with-lease 更新生成分支（保留 main 独立线性历史），另以独立根提交更新 `extra-dicts`。不改方案版本号，不创建 tag/Release。
+4. 将三个分支引用镜像到 CNB：跳过已经相同的内容（包括无变化／仅提交元数据变化）；不同时 `-f` 更新。两端对象在同一临时仓库内复制，CNB 只作为镜像，不单独从 CNB 发起同步。
+
+首次启用需在 GitHub 仓库 Secrets 中设 `CNB_TOKEN`（对 `renwei.co/Bamboo_wanxiang` 有写权限的 CNB 访问令牌）；不写进源码、日志或提交。CNB 仓库的默认分支为 `main`。若 GitHub Actions 被禁用或仓库不可达，CNB 上保留最后一次同步成功的三个分支。
+
+本地人工演练同步（不推远端）：
+
+```powershell
+python tools\sync_dicts.py fetch --cache build\tmp\sync-data
+python tools\sync_dicts.py apply --cache build\tmp\sync-data --out build\tmp\sync-out
+```
+
+`apply` 输出 `result.json`，包含上游 commit、两边变化标志和生成路径。网络抓取依赖系统有效 CA；若本机 Python 的根证书过期，可像本次一样通过标准 `SSL_CERT_FILE` 指向独立下载的当前 CA 包（不要关闭 TLS 验证；GitHub Actions 自带有效证书）。
 
 ## 升级上游（rime-wanxiang 新标签）
 
@@ -40,7 +60,7 @@ git worktree remove ..\Bamboo_wanxiang-main
 3. **更新 `sources/upstream/base/`**。按当前锁文件的选取规则（运行时所需文件集合 + 上游 README/AGENTS 留档；不含上游 docs/.github/模板/Pro/Lite 专有文件）从新标签树替换。5 个 `.ocd2` 可能只有编译产物：从上游工作流或上游 Pro 整包核对同名文件字节，确认与标签文本源一致。逐文件与标签对照并写 hash。
 4. **更新 `sources/upstream/pro/` 四模板、`wubi/chaifen.txt`、`auxiliary/aux_code.csv`、`.github/workflows/scripts/aux_go.py` 的副本**（`tools/upstream/aux_go.py` 只供对照，部署器不调用）。如上游列名/拆分规则变了，先读新 `aux_go.py`，再决定是否同步 `tools/deploy.py`。
 5. **重新迁移辅助码**：`python tools\migrate_aux.py` 会从新 CSV 重写 `sources/auxiliary/`，如旧迁移产物与新 CSV/生成规则不一致，检查差异再更新；`python tools\migrate_aux.py --check` 必须通过。wubi 若上游仍为静态，更新 `sources/upstream/wubi/chaifen.txt` 并重新迁移。
-6. **更新 `generated_reference`**。优先从**与标签一致**的九个上游 Pro 整包获取每个 `.pro.dict.yaml` 与拆表的 SHA-256（Release 不一致的版本必须以标签树/独立生成结果为准而不是旧资产）；确认九版本参考值齐全后填入锁文件。不要用“本仓库自己生成出来什么”直接当上游参考而跳过独立对照。
+6. **更新 `generated_reference` 与独立对照**。优先从**与标签一致**的九个上游 Pro 整包获取每个 `.pro.dict.yaml` 与拆表的 SHA-256（Release 不一致的版本必须以标签树/独立生成结果为准而不是旧资产）；确认九版本参考值齐全后填入锁文件。不要用“本仓库自己生成出来什么”直接当上游参考而跳过独立对照。注意：日常 `sync_dicts.py apply` 会在内置词典变化后按当前源重算当前参考，这不等于完成了上游注入算法对照；升级方案/辅助码时仍要单独核对注入规则。
 7. **更新版本与文档**：`sources/bamboo/version.txt` 本仓库版本（例如 0.2.1）可递增；`index.yaml` 的 `upstream_ref/wanxiang_version` 来自源目录与锁。更新 `docs/DATA_AND_VARIANTS.md`、`UPSTREAM_DIFF.md`、`VERIFICATION.md`、`README.md` 与 `sources/templates/README.main.md` 中硬编码的数量/版本/哈希（模板里不要留 `{{` 未替换）。
 8. **重跑** 单元测试、`check-source`、`main --out build\tmp\...`、`verify --full`（全量九版）、必要时隔离 Rime 探针；通过后重新生成 `dist/main` 与 zip，再更新 main 分支。旧的 `dist/main`/旧 zip 属于旧版本产物，先确认路径再删除，避免新旧混用。
 
@@ -48,10 +68,10 @@ git worktree remove ..\Bamboo_wanxiang-main
 
 ## 版本与产物清单
 
-- `source` 分支项目版本号：`sources/bamboo/version.txt`（当前 `0.2.0`）。
-- `main` 分支内容版本：同一版本，出现在 `index.yaml.version`、`manifest.json.version`、main 的 `README.md`。
-- 上游版本：`sources/upstream/base/version.txt`（当前 `18.4.3`），`index.yaml.wanxiang_version`。
-- 成品 zip：`dist/Bamboo_wanxiang-<version>.zip`，顶点目录 `Bamboo_wanxiang-<version>/`、固定时间戳与条目顺序，内含 main 的全部 125 文件。`verify --full` 只验证目录/full 内容，不会顺带验证 zip；打包后应再做一次解压与清单核对（见 VERIFICATION）。
+- `source` 分支项目版本号：`sources/bamboo/version.txt`（当前 `0.3.0`），人工 bump；每日词库同步不改变它。
+- `main` 分支内容版本：同一版本，出现在 `bamboo/index.yaml.version`、`manifest.json.version`、main 的 `README.md`。
+- 上游方案版本：`sources/upstream/base/version.txt`（当前 `18.4.3`），`bamboo/index.yaml.wanxiang_version`。上游数据另由 `upstream.lock.json.dicts_snapshot` 锁定 commit。
+- 成品 zip：`dist/Bamboo_wanxiang-<version>.zip`，顶点目录 `Bamboo_wanxiang-<version>/`、固定时间戳与条目顺序，内含 125 个条目；main 目录物理上有 126 文件，其中 `.github/` 自动化 workflow 不进 zip，`manifest.json` 不收 workflow 与自身。`verify --full` 只验证目录/full 内容，不会顺带验证 zip；打包后应再做一次解压与清单核对（见 VERIFICATION）。
 
 ## 编码与文件约定
 
@@ -71,11 +91,13 @@ git worktree remove ..\Bamboo_wanxiang-main
 | T9i 日志出现 `t9_processor` | 已知上游引用，官方 librime 不含该扩展；不是本仓库引入的异常，不要伪造成通过；见 VERIFICATION |
 | Windows checkout 后哈希变化 | 确认 main 里 `.gitattributes` 含 `* -text`，且 clone 后运行 `git check-attr text -- <file>` 为 unset；不要把换行转换后的文件当原字节 |
 | 本地有旧 `dist/main` 含 `bundle/`/profiles | 那是旧设计产物；新 build 会拒绝覆盖，验证后另行删除后重建，不要混入新 main |
-| 辅助码 YAML 报 `期望 key: value` | 可能误用了 `yaml_subset.load_index`（它是九版规范索引专用）读 main 的 `index.yaml`；main 索引要用 `load_scheme_index`/`deploy.load_index` |
+| 辅助码 YAML 报 `期望 key: value` | 可能误用了 `yaml_subset.load_index`（它是九版规范索引专用）读 main 的索引；main 索引用 `bamboo/index.yaml`，要用 `load_scheme_index`/`deploy.load_index` |
+| 同步报 SSL 证书过期 | 更新操作系统/CA 包；本地 Python 可用标准 `SSL_CERT_FILE` 指向当前 CA bundle，不能关闭验证 |
+| 同步报白名单/词典结构错误 | 上游新增/改名了 extra-dicts 或词典头变化；先审阅上游 raw `extra-dicts.json` 与变更文件，再人工更新允许集合/解析器，不自动接受任意文件 |
 
 ## 已知边界与非目标
 
 - 参考部署器不做真实用户目录合并、备份、安装状态迁移或清理；宿主必须在自己的授权与 UI 流程里完成。
 - T9i 需要含 `t9_processor` 的内核扩展，官方 librime 探针只验证了候选可出/词典加载，不声称该扩展组件被加载。
 - 九个 Pro 模板的“自然码默认”是上游行为；非自然码的实际选项切换由宿主/用户配置负责。
-- 没有 CI、没有远端镜像、没有自动发布工作流；每次发布以本地 `unittest` + `check-source` + `--full` + 可选的隔离 Rime 探针结果为准。
+- 有 CI：每日词典同步与双平台镜像；**没有自动发布**（不自动 bump 版本、tag 或 Release）。每次发布仍以本地 `unittest` + `check-source` + `--full` + 可选的隔离 Rime 探针结果为准。

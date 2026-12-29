@@ -1,0 +1,119 @@
+name: sync-dicts
+
+on:
+  schedule:
+    # 每日 03:43（Asia/Shanghai，UTC+8）。GitHub Actions 的 cron 使用 UTC。
+    - cron: "43 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-dicts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CNB_REPO: renwei.co/Bamboo_wanxiang
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+        with:
+          ref: source
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch main and extra-dicts tips
+        run: |
+          git fetch origin main extra-dicts
+
+      - name: Fetch and validate upstream dictionaries
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/sync_dicts.py fetch --out "$RUNNER_TEMP/bamboo-sync-cache"
+
+      - name: Prepare updated dictionaries, main, zip and extra-dicts
+        run: python tools/sync_dicts.py apply --cache "$RUNNER_TEMP/bamboo-sync-cache" --out "$RUNNER_TEMP/bamboo-sync-out"
+
+      - name: Detect whether dictionary content changed
+        id: changed
+        run: |
+          CHANGED=$(python -c "import json, os; print(str(json.load(open(os.path.join(os.environ['RUNNER_TEMP'], 'bamboo-sync-out', 'result.json'), encoding='utf-8'))['changed']).lower())")
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+          echo "dictionary content changed: $CHANGED"
+
+      - name: Run unit tests
+        if: steps.changed.outputs.changed == 'true'
+        run: python -m unittest discover -s tools/tests -v
+
+      - name: Verify generated main (full)
+        if: steps.changed.outputs.changed == 'true'
+        run: python tools/build.py verify --main "$RUNNER_TEMP/bamboo-sync-out/main" --full
+
+      - name: Commit and publish to GitHub and mirror CNB
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/bamboo-sync-out"
+          MAIN_SHA=$(git rev-parse origin/main)
+          EXTRA_SHA=$(git rev-parse origin/extra-dicts)
+          STAMP=$(date -u +%F)
+
+          if [ "${{ steps.changed.outputs.changed }}" = "true" ]; then
+            # source：只自动提交白名单词典与锁文件，源码/文档仍需人工改动和评审。
+            git add -- sources/upstream/base/dicts upstream.lock.json
+            if ! git diff --cached --quiet; then
+              git commit -m "data: sync wanxiang dictionaries $STAMP"
+            fi
+
+            # main：用生成物整体替换原树，保留原 .git 以形成 fast-forward 提交。
+            MAIN_WT="$RUNNER_TEMP/bamboo-main-worktree"
+            git worktree add --detach "$MAIN_WT" "$MAIN_SHA"
+            find "$MAIN_WT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            cp -a "$OUT/main/." "$MAIN_WT/"
+            git -C "$MAIN_WT" add -A
+            if ! git -C "$MAIN_WT" diff --cached --quiet; then
+              git -C "$MAIN_WT" commit -m "build: refresh main from synced dictionaries $STAMP"
+            fi
+            MAIN_SHA=$(git -C "$MAIN_WT" rev-parse HEAD)
+
+            # extra-dicts：独立根历史的孤儿分支，只放可选词典与目录/说明。
+            EXTRA_WT="$RUNNER_TEMP/bamboo-extra-worktree"
+            git worktree add --detach "$EXTRA_WT" "$EXTRA_SHA"
+            find "$EXTRA_WT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            cp -a "$OUT/extra-dicts/." "$EXTRA_WT/"
+            git -C "$EXTRA_WT" add -A
+            if ! git -C "$EXTRA_WT" diff --cached --quiet; then
+              git -C "$EXTRA_WT" commit -m "data: sync extra dictionaries $STAMP"
+            fi
+            EXTRA_SHA=$(git -C "$EXTRA_WT" rev-parse HEAD)
+          fi
+
+          SOURCE_SHA=$(git rev-parse HEAD)
+          echo "Publish source=$SOURCE_SHA main=$MAIN_SHA extra-dicts=$EXTRA_SHA"
+          git push --atomic origin \
+            "$SOURCE_SHA:refs/heads/source" \
+            "$MAIN_SHA:refs/heads/main" \
+            "$EXTRA_SHA:refs/heads/extra-dicts"
+
+          # 即使数据没有变化也执行镜像，这样上次 GitHub 成功而 CNB 失败的同步会自动补齐。
+          : "${CNB_TOKEN:?缺少 CNB_TOKEN secret，无法镜像 CNB}"
+          git push --atomic "https://cnb:${CNB_TOKEN}@cnb.cool/${CNB_REPO}.git" \
+            "$SOURCE_SHA:refs/heads/source" \
+            "$MAIN_SHA:refs/heads/main" \
+            "$EXTRA_SHA:refs/heads/extra-dicts"

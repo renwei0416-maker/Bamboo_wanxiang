@@ -1,6 +1,6 @@
 # Rime dictionary
 # encoding: utf-8
-# #https://github.com/amzxyz/RIME-LMDG
+# #https://github.com/amzxyz/rime-wanxiang-data
 ---
 name: mixed
 version: "LTS"
@@ -18,35 +18,6 @@ sort: original  #字典初始排序，可選original或by_weight
 5G	5G
 6G	6G
 7z	7z
-山特UPS	shān'tè'UPS
-伊顿UPS	yī'dùn'UPS
-科华UPS	kē'huá'UPS
-台达UPS	tái'dá'UPS
-科士达UPS	kē'shì'dá'UPS
-易事特UPS	yì'shì'tè'UPS
-英威腾UPS	yīng'wēi'téng'UPS
-SKG按摩仪	SKG'àn'mó'yí
-ABC卫生巾	ABC'wèi'shēng'jīn
-尤CC咖啡	yóu'CC'kā'fēi
-尼尔森IQ	ní'ěr'sēn'IQ
-SCM木工	SCM'mù'gōng
-味全每日C	wèi'quán'měi'rì'C
-伊利QQ星	yī'lì'QQ'xīng
-蒙牛优益C	méng'niú'yōu'yì'C
-KEC十字绣	KEC'shí'zì'xiù
-58同城	58'tóng'chéng
-72街	72'jiē
-4399游戏	4399'yóu'xì
-361度	361'dù
-UCC咖啡	UCC'kā'fēi
-发现bug	fā'xiàn'bug
-85度C	85'dù'C
-IU酒店	IU'jiǔ'diàn
-http://	http
-http://www	http
-https://	https
-https://www	https
-AB胶	AB'jiāo
 A班	A'bān
 A杯	A'bēi
 A档	A'dàng
@@ -164,7 +135,6 @@ F6	F6
 F7	F7
 F8	F8
 F9	F9
-3D眼镜	3D'yǎn'jìng
 GPT-6	GPT-6
 GPT-7	GPT-7
 G杯	G'bēi
@@ -661,7 +631,6 @@ AC号	AC'hào
 AD钙	AD'gài
 AV号	AV'hào
 AV1	AV1
-B2B	B2B
 α粒子	Alpha'lì'zǐ
 B出口	B'chū'kǒu
 B话榜	B'huà'bǎng
@@ -786,148 +755,6 @@ Z世代	Z'shì'dài
 芭比Q	bā'bǐ'Q
 8字环	bā'zì'huán
 β粒子	bèi'tǎ'lì'zǐ
-AE86	AE86
-AK47	AK47
-AK74	AK74
-amd64	amd64
-arm64	arm64
-AV1 Image File Format	AVIF
-B2C	B2C
-C2B	C2B
-C2C	C2C
-Counter-Strike 2	Counter-Strike2
-COVID-19	COVID-19
-CS2	CS2
-DNS over HTTPS/3	DNSoverHTTPS/3
-ERC-1155	ERC-1155
-ERC-20	ERC-20
-ERC-721	ERC-721
-F2A	F2A
-fcitx5	fcitx5
-g11n	g11n
-globalization	g11n
-i18n	i18n
-internationalization	i18n
-IPv4	IPv4
-IPv6	IPv6
-ISO 8601	ISO8601
-iTerm2	ITerm2
-k8s	k8s
-kubernetes	k8s
-l10n	l10n
-localization	l10n
-lock95	lock95
-lock95win	lock95win
-m17n	m17n
-M4A1	M4A1
-Manifest V2	ManifestV2
-Manifest V3	ManifestV3
-Modula-2	Modula-2
-Modula-3	Modula-3
-MP3	MP3
-MP4	MP4
-n8n	n8n
-NBA 2K	NBA2K
-Neo4j	Neo4j
-O2O	O2O
-p13n	p13n
-personalization	p13n
-P2P	P2P
-PM10	PM10
-PM2.5	PM2.5
-RFC 3339	RFC3339
-SARS-CoV-2	SARS-CoV-2
-t9n	t9n
-translation	t9n
-UTF-16	UTF-16
-UTF-8	UTF-8
-V2EX	V2EX
-V2Ray	V2Ray
-v2ray-core	v2ray-core
-v2rayA	v2rayA
-v2rayN	v2rayN
-v8 engine	v8engine
-V8 JavaScript engine	V8JavaScriptengine
-V8 JS engine	V8JSengine
-W3C	W3C
-WD-40	WD-40
-Windows 10	windows10
-Windows 11	windows11
-Windows 12	windows12
-Windows 2000	windows2000
-Windows 7	windows7
-Windows 8	windows8
-Windows 95	windows95
-Windows 98	windows98
-X11	X11
-x64	x64
-x86	x86
-x86-64	x86-64
-2FA	2FA
-AES-128	AES-128
-AES-256	AES-256
-ChaCha20-Poly1305	ChaCha20-Poly1305
-E2E	E2E
-EC2	EC2
-HTTP/2	HTTP/2
-HTTP/3	HTTP/3
-IKEv2	IKEv2
-Layer 2	Layer2
-Layer 3	Layer3
-OAuth 2.0	OAuth2.0
-OSPFv2	OSPFv2
-OSPFv3	OSPFv3
-PCIe 4.0	PCIe4.0
-PCIe 5.0	PCIe5.0
-RAID 0	RAID0
-RAID 1	RAID1
-RAID 10	RAID10
-RAID 5	RAID5
-RAID 6	RAID6
-RIPv2	RIPv2
-SHA-1	SHA-1
-SHA-256	SHA-256
-SHA-512	SHA-512
-TLS 1.2	TLS1.2
-TLS 1.3	TLS1.3
-Wi-Fi 6	Wi-Fi6
-Wi-Fi 6E	Wi-Fi6E
-Wi-Fi 7	Wi-Fi7
-X.509	X.509
-Two-Factor Authentication	2FA
-Amazon EC2	AmazonEC2
-Amazon S3	AmazonS3
-Fail2ban	Fail2ban
-Flake8	Flake8
-iperf3	iperf3
-k3s	k3s
-Route 53	Route53
-bzip2	bzip2
-ChaCha20	ChaCha20
-DDR4	DDR4
-DDR5	DDR5
-DNS64	DNS64
-ext4	ext4
-FAT32	FAT32
-ICMPv6	ICMPv6
-IPv4 address	IPv4address
-IPv4 network	IPv4network
-IPv4 routing	IPv4routing
-IPv6 address	IPv6address
-IPv6 network	IPv6network
-IPv6 routing	IPv6routing
-Layer 2 switching	Layer2switching
-Layer 3 routing	Layer3routing
-Layer 4 load balancer	Layer4loadbalancer
-Layer 7 load balancer	Layer7loadbalancer
-MD5	MD5
-NAT64	NAT64
-Poly1305	Poly1305
-POP3	POP3
-SOCKS5	SOCKS5
-SOCKS5 proxy	SOCKS5proxy
-SRv6	SRv6
-E2E test	E2Etest
 不OK	bù'OK
 查IP	chá'IP
 炒CP	chǎo'CP
@@ -960,17 +787,8 @@ e招贷	e'zhāo'dài
 歼-8	jiān-8
 教-8	jiào-8
 教-9	jiào-9
-AI扩图	ai'kuò'tú
-AI修图	ai'xiū'tú
-FK骨骼	fk'gǔ'gé
-FK切换	fk'qiē'huàn
-IK骨骼	ik'gǔ'gé
-IK切换	ik'qiē'huàn
-IS曲线	is'qū'xiàn
-LM曲线	lm'qū'xiàn
 就OK	jiù'OK
 嗑CP	kē'CP
-P值	P'zhí
 梅花A	méi'huā'A
 梅花J	méi'huā'J
 梅花K	méi'huā'K
@@ -978,20 +796,7 @@ P值	P'zhí
 谜拟Q	mí'nǐ'Q
 n次方	n'cì'fāng
 pH值	pH'zhí
-欧乐B	ōu'lè'B
-AIS设备	AIS'shè'bèi
-AIS信号	AIS'xìn'hào
-LNG动力	LNG'dòng'lì
-LNG船	LNG'chuán
-LPG船	LPG'chuán
 拍CT	pāi'CT
-GIF动图	GIF'dòng'tú
-HDR合成	HDR'hé'chéng
-PNG序列	PNG'xù'liè
-RGB曲线	RGB'qū'xiàn
-RGB模式	RGB'mó'shì
-RGB波形	RGB'bō'xíng
-USM锐化	USM'ruì'huà
 日K线	rì'K'xiàn
 θ粒子	sāi'ta'lì'zǐ
 三K党	sān'K'dǎng
@@ -1044,6 +849,8 @@ CT检查	CT'jiǎn'chá
 CT扫描	CT'sǎo'miáo
 Cmd键	Cmd'jiàn
 D之一族	D'zhī'yì'zú
+DDR4	DDR4
+DDR5	DDR5
 DJ舞曲	DJ'wǔ'qǔ
 DVD版	DVD'bǎn
 Del键	Del'jiàn
@@ -1089,15 +896,6 @@ PPR管	PPR'guǎn
 PUK码	PUK'mǎ
 PVC管	PVC'guǎn
 Pro版	Pro'bǎn
-加92	jiā'92
-加95	jiā'95
-加98	jiā'98
-Google云端硬盘	google'yún'duān'yìng'pán
-Google日历	google'rì'lì
-Google翻译	google'fān'yì
-Google图片	google'tú'piàn
-HANDOFF.md	HANDOFF.md
-Wi-Fi文件传输	wifi'wén'jiàn'chuán'shū
 Q群管家	Q'qún'guǎn'jiā
 QQ表情	QQ'biǎo'qíng
 QQ超会	QQ'chāo'huì
@@ -1157,11 +955,47 @@ YY语音	YY'yǔ'yīn
 阿Q精神	ā'Q'jīng'shén
 阿Q正传	ā'Q'zhèng'zhuàn
 阿Sir	ā'Sir
+奥迪A8	ào'dí'A'bā
+奥迪A6	ào'dí'A'liù
+奥迪A7	ào'dí'A'qī
+奥迪A3	ào'dí'A'sān
+奥迪A4	ào'dí'A'sì
+奥迪A5	ào'dí'A'wǔ
+奥迪Q8	ào'dí'Q'bā
+奥迪Q2	ào'dí'Q'èr
+奥迪Q7	ào'dí'Q'qī
+奥迪Q3	ào'dí'Q'sān
+奥迪Q5	ào'dí'Q'wǔ
 芭比Q了	bā'bǐ'Q'le
 报303	bào'303
 报404	bào'404
 报500	bào'500
 报503	bào'503
+宝马X2	bǎo'mǎ'X'èr
+宝马X6	bǎo'mǎ'X'liù
+宝马X7	bǎo'mǎ'X'qī
+宝马X3	bǎo'mǎ'X'sān
+宝马X4	bǎo'mǎ'X'sì
+宝马X5	bǎo'mǎ'X'wǔ
+宝马X1	bǎo'mǎ'X'yī
+宝马8系	bǎo'mǎ'bā'xì
+宝马2系	bǎo'mǎ'èr'xì
+宝马iX	bǎo'mǎ'i'X
+宝马i7	bǎo'mǎ'i'qī
+宝马i3	bǎo'mǎ'i'sān
+宝马i4	bǎo'mǎ'i'sì
+宝马6系	bǎo'mǎ'liù'xì
+宝马7系	bǎo'mǎ'qī'xì
+宝马3系	bǎo'mǎ'sān'xì
+宝马4系	bǎo'mǎ'sì'xì
+宝马5系	bǎo'mǎ'wǔ'xì
+宝马1系	bǎo'mǎ'yī'xì
+奔驰A级	bēn'chí'A'jí
+奔驰B级	bēn'chí'B'jí
+奔驰C级	bēn'chí'C'jí
+奔驰E级	bēn'chí'E'jí
+奔驰S级	bēn'chí'S'jí
+奔驰V级	bēn'chí'V'jí
 Byte	bǐ'tè
 彩虹-4	cǎi'hóng-4
 彩虹-5	cǎi'hóng-5
@@ -1210,6 +1044,14 @@ iOS端	iOS'duān
 卡Bug	kǎ'bug
 卡拉OK	kǎ'lā'OK
 kW·h	kwh
+理想L8	lǐ'xiǎng'L'bā
+理想L9	lǐ'xiǎng'L'jiǔ
+理想L6	lǐ'xiǎng'L'liù
+理想L7	lǐ'xiǎng'L'qī
+理想i8	lǐ'xiǎng'i'bā
+理想i9	lǐ'xiǎng'i'jiǔ
+理想i6	lǐ'xiǎng'i'liù
+理想i7	lǐ'xiǎng'i'qī
 芒果TV	máng'guǒ'TV
 没bug	méi'bug
 没人BB	méi'rén'BB
@@ -1244,7 +1086,7 @@ kW·h	qiān'wǎ'shí
 问界M7	wèn'jiè'M'qī
 问界M5	wèn'jiè'M'wǔ
 我OK啊	wǒ'OK'a
-我的IP	wǒ'de'ip
+我的ip	wǒ'de'ip
 我叫MT	wǒ'jiào'MT
 5G流量	wǔ'G'liú'liàng
 5G手机	wǔ'G'shǒu'jī
@@ -1347,6 +1189,7 @@ ETF基金	ETF'jī'jīn
 EV充电桩	EV'chōng'diàn'zhuāng
 EV电动车	EV'diàn'dòng'chē
 Emby服	Emby'fú
+FAT32	FAT32
 FEA分析	FEA'fēn'xī
 FFT变换	FFT'biàn'huàn
 GDP增速	GDP'zēng'sù
@@ -1449,6 +1292,16 @@ XRD测试	XRD'cè'shì
 X.Org	Xorg
 7-Zip	Zip
 宝石Gem	bǎo'shí'Gem
+奔驰EQB	bēn'chí'EQB
+奔驰EQC	bēn'chí'EQC
+奔驰EQE	bēn'chí'EQE
+奔驰EQS	bēn'chí'EQS
+奔驰GLA	bēn'chí'GLA
+奔驰GLB	bēn'chí'GLB
+奔驰GLC	bēn'chí'GLC
+奔驰GLE	bēn'chí'GLE
+奔驰GLS	bēn'chí'GLS
+别克GL8	bié'kè'GL'bā
 颤泳vib	chàn'yǒng'vib
 长剑-10	cháng'jiàn-10
 长剑-20	cháng'jiàn-20
@@ -1519,6 +1372,16 @@ iOS开发	iOS'kāi'fā
 4K分辨率	sì'K'fēn'biàn'lǜ
 4K显示器	sì'K'xiǎn'shì'qì
 统信UOS	tǒng'xìn'UOS
+蔚来EC8	wèi'lái'EC'bā
+蔚来EC6	wèi'lái'EC'liù
+蔚来EC7	wèi'lái'EC'qī
+蔚来EP9	wèi'lái'EP'jiǔ
+蔚来ES8	wèi'lái'ES'bā
+蔚来ES6	wèi'lái'ES'liù
+蔚来ES7	wèi'lái'ES'qī
+蔚来ET9	wèi'lái'ET'jiǔ
+蔚来ET7	wèi'lái'ET'qī
+蔚来ET5	wèi'lái'ET'wǔ
 维生素E乳	wéi'shēng'sù'E'rǔ
 武直-10	wǔ'zhí-10
 武直-19	wǔ'zhí-19
@@ -1533,6 +1396,8 @@ iOS开发	iOS'kāi'fā
 鹰击-83	yīng'jī-83
 影子API	yǐng'zi'API
 运油-20	yùn'yóu-20
+智己LS6	zhì'jǐ'LS'liù
+智己LS7	zhì'jǐ'LS'qī
 智能ABC	zhì'néng'ABC
 ABS防抱死	ABS'fáng'bào'sǐ
 ADAS系统	ADAS'xì'tǒng
@@ -1631,6 +1496,13 @@ iPad平板	iPad'píng'bǎn
 开party	kāi'party
 空警-200	kōng'jǐng-200
 空警-500	kōng'jǐng-500
+雷克萨斯ES	léi'kè'sà'sī'ES
+雷克萨斯LC	léi'kè'sà'sī'LC
+雷克萨斯LM	léi'kè'sà'sī'LM
+雷克萨斯LS	léi'kè'sà'sī'LS
+雷克萨斯LX	léi'kè'sà'sī'LX
+雷克萨斯NX	léi'kè'sà'sī'NX
+雷克萨斯RX	léi'kè'sà'sī'RX
 理想MEGA	lǐ'xiǎng'MEGA
 macOS版	macOS'bǎn
 macOS端	macOS'duān
@@ -1695,7 +1567,6 @@ Type-96	Type'96
 Type-99	Type'99
 UOS V20	UOSV20
 UOS V25	UOSV25
-卖家SKU	mài'jiā'SKU
 UWB数字钥匙	UWB'shù'zì'yào'shi
 Wi-Fi密码	Wi'jiǎn'Fi'mì'mǎ
 不错！nice	bú'cuò'nice
@@ -1706,9 +1577,13 @@ Wi-Fi密码	Wi'jiǎn'Fi'mì'mǎ
 火箭少女101	huǒ'jiàn'shào'nǚ'101
 江南Style	jiāng'nán'Style
 就很 nice	jiù'hěn'nice
+凯迪拉克CT6	kǎi'dí'lā'kè'CT'liù
+凯迪拉克CT4	kǎi'dí'lā'kè'CT'sì
+凯迪拉克CT5	kǎi'dí'lā'kè'CT'wǔ
+凯迪拉克XT6	kǎi'dí'lā'kè'XT'liù
+凯迪拉克XT4	kǎi'dí'lā'kè'XT'sì
+凯迪拉克XT5	kǎi'dí'lā'kè'XT'wǔ
 kimi-k3	kimi-k3
-F-P腔	FP'qiāng
-F-P谐振腔	FP'xié'zhèn'qiāng
 空警-2000	kōng'jǐng-2000
 macOS版本	macOS'bǎn'běn
 macOS系统	macOS'xì'tǒng
@@ -1717,6 +1592,12 @@ macOS系统	macOS'xì'tǒng
 秦L DM-i	qín'L'DMi
 RIME输入法	rime'shū'rù'fǎ
 随身Wi-Fi	suí'shēn'Wi'jiǎn'Fi
+腾势D9 DM	téng'shì'D'jiǔ'DM
+腾势D9 EV	téng'shì'D'jiǔ'EV
+腾势N9 DM	téng'shì'N'jiǔ'DM
+沃尔沃XC90	wò'ěr'wò'XC'jiǔ'líng
+沃尔沃XC60	wò'ěr'wò'XC'liù'líng
+沃尔沃XC40	wò'ěr'wò'XC'sì'líng
 修复若干bug	xiū'fù'ruò'gān'bug
 仰望U7 EV	yǎng'wàng'U'qī'EV
 智能ABC双拼	zhì'néng'ABC'shuāng'pīn
@@ -1746,6 +1627,7 @@ iPhone 7	IPhone7
 iPhone 8	IPhone8
 iPhone X	IPhoneX
 ip2world	Ip2world
+LiAuto理想	LiAuto'lǐ'xiǎng
 MBT-2000	MBT-2000
 MBT-3000	MBT-3000
 MPEG-4音频	MPEG-4'yīn'pín
@@ -1768,6 +1650,14 @@ Windows端	Windows'duān
 奥迪e-tron	ào'dí'e-tron
 保时捷Macan	bǎo'shí'jié'Macan
 fail2ban	fail2ban
+理想L8 Max	lǐ'xiǎng'L'bā'Max
+理想L9 Max	lǐ'xiǎng'L'jiǔ'Max
+理想L9 Pro	lǐ'xiǎng'L'jiǔ'Pro 
+理想L6 Max	lǐ'xiǎng'L'liù'Max
+理想L6 Pro	lǐ'xiǎng'L'liù'Pro
+理想L7 Max	lǐ'xiǎng'L'qī'Max
+理想L7 Pro	lǐ'xiǎng'L'qī'Pro
+理想L8 Pro	lǐ'xiǎng'l'bā'Pro
 马歇尔·D·蒂奇	mǎ'xiē'ěr'D'dì'qí
 秦PLUS DM	qín'PLUS'DM
 秦PLUS EV	qín'PLUS'EV
@@ -1832,6 +1722,9 @@ USB Type-A	USBType-A
 USB Type-B	USBType-B
 USB Type-C	USBType-C
 保时捷Cayenne	bǎo'shí'jié'Cayenne
+理想L8 Ultra	lǐ'xiǎng'L'bā'Ultra
+理想L9 Ultra	lǐ'xiǎng'L'jiǔ'Ultra
+理想L7 Ultra	lǐ'xiǎng'L'qī'Ultra
 秦PLUS DM-i	qín'PLUS'DMi
 特斯拉Model S	tè'sī'lā'Model'S
 特斯拉Model X	tè'sī'lā'Model'X
@@ -1921,81 +1814,3 @@ iPhone 14 Pro Max	IPhone14ProMax
 iPhone 13 Pro Max	IPhone13ProMax
 iPhone 12 Pro Max	IPhone12ProMax
 iPhone 11 Pro Max	IPhone11ProMax
-GPT-6 Astra	GPT-6Astra
-GPT-6 Sol	GPT-6Sol
-GPT-6 Luna	GPT-6Luna
-GPT-6.1	GPT-6.1
-GPT-6.1 Sol	GPT-6.1Sol
-GPT-6.1 Terra	GPT-6.1Terra
-GPT-6.2	GPT-6.2
-GPT-6.2 Astra	GPT-6.2Astra
-GPT-6.2 Sol	GPT-6.2Sol
-GPT-6.3	GPT-6.3
-GPT-6.3 Astra	GPT-6.3Astra
-GPT Image 2.6	GPTImage2.6
-Claude Opus 5	ClaudeOpus5
-Claude Opus 5.5	ClaudeOpus5.5
-Claude Sonnet 5.5	ClaudeSonnet5.5
-Claude Haiku 5.5	ClaudeHaiku5.5
-Claude Fable 5.1	ClaudeFable5.1
-Claude Fable 5.2	ClaudeFable5.2
-Claude Mythos 5.2	ClaudeMythos5.2
-Gemini 4	Gemini4
-Gemini 4 Argon	Gemini4Argon
-Gemini 4 Carbon	Gemini4Carbon
-Gemini 4 Hydrogen	Gemini4Hydrogen
-Gemini 4 Neon	Gemini4Neon
-Gemini 3.7 Flash	Gemini3.7Flash
-Gemini 3.8 Flash	Gemini3.8Flash
-Gemini 3.8 Live	Gemini3.8Live
-Gemini Omni 1.1 Flash	GeminiOmni1.1Flash
-Gemini Omni 1.2 Flash	GeminiOmni1.2Flash
-Nano Banana 2	NanoBanana2
-Nano Banana 2.1	NanoBanana2.1
-Nano Banana 3	NanoBanana3
-Qwen4	Qwen4
-Qwen4-Max	Qwen4Max
-Qwen4-35B-A3B	Qwen4-35B-A3B
-Qwen3.8-Max	Qwen3.8Max
-Qwen3.8-Flash-Next	Qwen3.8FlashNext
-GLM-5.4	GLM5.4
-GLM-5.3-Flash	GLM5.3Flash
-DeepSeek-V4.1-Flash	DeepSeekV4.1Flash
-DeepSeek-V4.1-Flash-1017	DeepSeekV4.1Flash1017
-DeepSeek-V4-Pro-0813	DeepSeekV4Pro0813
-Kimi K3.1 Pro	KimiK3.1Pro
-Kimi K3.1 Pro Highspeed	KimiK3.1ProHighspeed
-MiniMax-M4	MiniMaxM4
-MiniMax H3-Image	MiniMaxH3Image
-MiniMax-M3.1-Flash-Preview	MiniMaxM3.1FlashPreview
-MFlashKV	MFlashKV
-Grok 4.5	Grok4.5
-Grok 4.6	Grok4.6
-Grok 4.7	Grok4.7
-Muse Wonder	MuseWonder
-Muse Wonder 1.0	MuseWonder1.0
-Muse Spark 1.3	MuseSpark1.3
-Muse Ember	MuseEmber
-Muse Ember 1.1	MuseEmber1.1
-Mistral Large 4	MistralLarge4
-Voxtral 3	Voxtral3
-Step 5	Step5
-LongCat-2.5	LongCat2.5
-MiMo-V2.6-Pro	MiMoV2.6Pro
-MiMo-V2.6-Flash	MiMoV2.6Flash
-MiMo-V2.6-Flash-MOPD	MiMoV2.6FlashMOPD
-Hy4	Hy4
-Hy4 Flash	Hy4Flash
-ERNIE-5.5-Flash-Preview	ERNIE5.5FlashPreview
-MAI Code 2	MAICode2
-MAI Code 2 Flash	MAICode2Flash
-MAI Image 2.7	MAIImage2.7
-MiniCPM5-15B-A2.5B	MiniCPM5-15B-A2.5B
-Ling-3.2-Flash	Ling3.2Flash
-Ling-3.2-Air	Ling3.2Air
-Amazon Ergo	AmazonErgo
-Inkling 2 Mini	Inkling2Mini
-LFM3-1.7B	LFM3-1.7B
-Wan3.0-Video	Wan3.0Video
-HappyWan	HappyWan
-HappyWan-Prime	HappyWanPrime

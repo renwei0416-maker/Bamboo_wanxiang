@@ -32,7 +32,7 @@
 - `opencc/wanxiang/`：JSON 定义、编译产物 `*.ocd2`（与 9 个上游 Pro 整包的对应文件字节一致）与 5 个文本源。
 - 上游 `README.md`、`AGENTS.md` 保留作来源，不进入 main。
 
-**与原标签逐字节不同的只有两处运行时改动：**
+**本仓库对 Base 运行时的结构改动仍只有下面的 T9 词典引用、Base/Pro 增量词库导入：**
 
 | 文件 | 改动 |
 | --- | --- |
@@ -41,6 +41,8 @@
 | 新增 `wanxiang_bamboo.dict.yaml` | 本仓库空增量词库骨架，不在上游内 |
 
 5 个 `opencc/wanxiang/*.ocd2` 是上游生成/编译产物（文本源 → ocd2），标签树里没有二进制；取九个上游 Pro 整包的相同文件核对为同一字节（SHA-256 记录在锁文件）。
+
+另外，11 份内置词典的数据由每日同步更新，当前来源是 `amzxyz/rime-wanxiang-data` 的 `wanxiang` 分支（`dicts_snapshot.commit`）；它们更新在 `sources/upstream/base/dicts/`，其中 5 份的字节已经不同于上游方案 v18.4.3 标签树里的旧词典快照。这不改变万象方案版本 `18.4.3`、schema、lua、opencc 或 Pro 模板；`upstream.lock.json.dicts_snapshot` 记录数据时点。不要把数据日更误认为方案版本升级。
 
 ### Base 运行时统计（main 根）
 
@@ -69,9 +71,9 @@
 
 ### 规范源格式
 
-`codes/<aux>.yaml` 是 `bamboo-aux-codes/2`：前两行注释、`format`、`aux`、`name`、`source_column` 为标量，之后 `entries:` 是缩进为不带双引号的纯量汉字键 + 流式列表（小写字母码，逗号+空格分隔）。列表元素是“一次读法”；注入词条时同一词条的多个字码按 token 顺序以 `;` 连接；CSV 的逗号只用于多候选读法，不参与实际注入（`CJK;code=1` 形式）。键保持原顺序，不去重排序；重复码行在迁移时记录数量，当前 `duplicate rows=0`。`load_codes` 兼容旧的带双引号键格式（format 升级前），生成器写出的总是新格式。
+main 的 `bamboo/codes/<aux>.yaml`（对应 source `sources/auxiliary/codes/<aux>.yaml`）是明文 `bamboo-aux-codes/2`：前两行注释、`format`、`aux`、`name`、`source_column` 为标量，之后 `entries:` 是缩进为不带双引号的纯量汉字键 + 流式列表（小写字母码，逗号+空格分隔）。列表元素是“一次读法”；注入词条时同一词条的多个字码按 token 顺序以 `;` 连接；CSV 的逗号只用于多候选读法，不参与实际注入（`CJK;code=1` 形式）。键保持原顺序，不去重排序；重复码行在迁移时记录数量，当前 `duplicate rows=0`。`load_codes` 兼容旧的带双引号键格式（format 升级前），生成器写出的总是新格式。它只作部署时的辅助码输入，不注入 main 的任何词典；JSON 不是交付格式。
 
-`chaifen/chaifen_<aux>.txt` 每行 `汉字<TAB>整格原文`，内容只作首尾空白 strip，不去掉符号、大小写或内部空格。wubi 是上游静态表（上游 `write_chaifen_files()` 显式跳过 wubi）；其余八份由上游旧生成器产物迁移后作为规范输入随 `source` 锁定。
+main 的 `bamboo/chaifen/chaifen_<aux>.txt`（对应 source `sources/auxiliary/chaifen/`）每行 `汉字<TAB>整格原文`，内容只作首尾空白 strip，不去掉符号、大小写或内部空格。wubi 是上游静态表（上游 `write_chaifen_files()` 显式跳过 wubi）；其余八份由上游旧生成器产物迁移后作为规范输入随 `source` 锁定。
 
 `sources/auxiliary/index.yaml`（`bamboo-aux-index/1`）是九版主索引（`variants:` 列表的 `id` 等于 `aux`，字段 `aux/name/title/codes/chaifen/source_column`；路径是相对 `sources/auxiliary/`）。`sources/upstream/auxiliary/aux_code.csv` 是上游原表（3,016,458 B），仅作 `migrate_aux.py --check` 派生核验与追溯输入，运行时部署**不读 CSV**。
 
@@ -81,7 +83,7 @@
 
 ## 4. Pro 模板与生成参考
 
-`variants/wanxiang-pro/` 的四项来自上游 v18.4.3 对应模板：
+main 的 `bamboo/variants/wanxiang-pro/`（source `sources/upstream/pro/`）四项来自上游 v18.4.3 对应模板：
 
 | 文件 | 与上游模板的关系 | SHA-256 前缀 |
 | --- | --- | --- |
@@ -92,10 +94,13 @@
 
 九个 Pro 辅助码整包的这四个模板逐字节相同（已核对 zrm 与其他七版/wx）。Pro 词库入口仅七份：`dicts/{zi,cuoyin,jichu,duoyin,diming,mingren,yiren}.pro.dict.yaml`。`abbrev`、`t9_abbrev`、`en`、`mixed` 不在 Pro 入口；相关公共文件（`dicts/abbrev/en/mixed`、`lua` 等）仍由 `common_files` 提供。
 
-`upstream.lock.json` 的 `generated_reference.pro_dicts` 保存 **9×7 = 63** 个 Pro 词库的期望 SHA-256；`generated_reference.chaifen` 保存 9 份拆分表哈希。它们由当前规范源 + 当前 `deploy.py` 注入逻辑（逐条对照上游 `aux_go.py`）生成；对与标签一致的七个上游 Pro 整包（moqi/flypy/tiger/wubi/hanxin/shouyou/shyplus）已对照验证一致，wx/zrm 的生成结果与**标签树**一致而与它们的旧 Release 整包不一致。`build.py verify --full` 会渲染 Base 与九种 Pro 并逐个核对参考哈希。
+`upstream.lock.json` 的 `generated_reference.pro_dicts` 保存 **9×7 = 63** 个 Pro 词库的当前期望 SHA-256；`generated_reference.chaifen` 保存 9 份拆分表哈希。当前参考由当前内置词典、规范源与 `deploy.py` 注入逻辑计算；注入逻辑本身以逐条对照上游 `aux_go.py` 为基础，v18.4.3 时代还对与标签一致的七个上游 Pro 整包（moqi/flypy/tiger/wubi/hanxin/shouyou/shyplus）核对一致，wx/zrm 的生成结果与**标签树**一致而与它们的旧 Release 整包不一致。每日同步改变了内置词典后会重算当前参考，使 `verify --full` 检查生成自洽；它不是一次新的上游 Pro 整包对照。`build.py verify --full` 会渲染 Base 与九种 Pro 并逐个核对当前参考哈希。
 
-## 5. 本仓库版本与增量词库
+## 5. 本仓库版本、增量词库与每日数据同步
 
-- 本仓库版本：`sources/bamboo/version.txt` = `0.2.0`，写入 `index.yaml`、`manifest.json`、zip 名 `Bamboo_wanxiang-0.2.0.zip`。
-- 上游方案版本（`version.txt`）保持 `18.4.3`，也在 `index.yaml.wanxiang_version` 记录。
+- 本仓库版本：`sources/bamboo/version.txt` = `0.3.0`，写入 `bamboo/index.yaml`、`manifest.json`、zip 名 `Bamboo_wanxiang-0.3.0.zip`。
+- 上游方案版本（`version.txt`）保持 `18.4.3`，也在 `bamboo/index.yaml.wanxiang_version` 记录。上游数据快照另记于 `upstream.lock.json.dicts_snapshot`，不与方案版本混同。
 - `wanxiang_bamboo.dict.yaml` 当前只有表头与 `...`，没有词条；Base/Pro 入口都已导入它。后续新增词条时不得改上游词条，只追加到这里并保留本仓库来源说明。
+- **11 份内置词典**：`build.BUILTIN_DICT_IDS` 白名单中的 `abbrev, cuoyin, diming, duoyin, en, jichu, mingren, mixed, t9_abbrev, yiren, zi`；原字节取自 `rime-wanxiang-data@wanxiang` 的 `dicts/<id>.dict.yaml`，写回 `sources/upstream/base/dicts/` 的规范副本，构建时直接从那里复制进 main。每次同步写入 main/zip，不新增 Rime 词库加载入口，也不 bump 方案版本。source 中这 11 个文件因此可能不同于 v18.4.3 标签归档；以 `upstream.lock.json.dicts_snapshot` 的哈希为准。
+- **7 份可选分类词典**：从同一数据仓库的 `extra-dicts.json` 白名单取出 `shici, wuzhong, huaxue, yaopin, yixue, fangyan, taifeng`，原字节放进独立孤儿分支 `extra-dicts` 的 `dicts/`。它们不进入 main/zip，默认不启用；`catalog.json` 记录名称、路径、字节数与 SHA-256。安装及启用由用户/宿主自行处理，见该分支 README。
+- 数据源、白名单、同步时点保存在 `upstream.lock.json.dicts_snapshot`；工作流及本地命令见 `MAINTENANCE.md`。

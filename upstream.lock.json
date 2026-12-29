@@ -126,85 +126,85 @@
     "note": "由本仓库规范源生成的期望 SHA-256。9 个版本 × 7 个 Pro 词库；chaifen 与各版规范源相同。旧版上游整包与标签树资产不一致的说明见 source_policy/release_asset_evidence。",
     "pro_dicts": {
       "wx": {
-        "dicts/zi.pro.dict.yaml": "b61e317c5f85f7044dee351f047672cdd6d2aac5896f6e17a077fefd10f50ea9",
-        "dicts/jichu.pro.dict.yaml": "275064caacd54926f5c96f89e05861a3ec44a9ce478810bd1c37472f53187623",
         "dicts/cuoyin.pro.dict.yaml": "ba1c54ffa37362b9061e2fcc58501a79aebecc4dacbb15b67e7daeabc9ad343b",
-        "dicts/duoyin.pro.dict.yaml": "b402aebf882e5fbc2703a7420e5248ca200729c136fe45cdff7197d91bd36b9d",
         "dicts/diming.pro.dict.yaml": "f00b324cb60c9891036f123d09b90111d35df41d483b0446f148d257c29ade4a",
+        "dicts/duoyin.pro.dict.yaml": "b402aebf882e5fbc2703a7420e5248ca200729c136fe45cdff7197d91bd36b9d",
+        "dicts/jichu.pro.dict.yaml": "0d5cbf560a2859524c9916b9754479d8fd08fcf14b91ea432baa756a95a1f5c1",
         "dicts/mingren.pro.dict.yaml": "96f0b9593cab7cdfdfdf252a32e57322ebdd756f2d779c976cb284adbaa4ed77",
-        "dicts/yiren.pro.dict.yaml": "dec76fc6181c6e29a600c7eee962400a3b67817040cb3a04c9598dc17debab79"
+        "dicts/yiren.pro.dict.yaml": "dec76fc6181c6e29a600c7eee962400a3b67817040cb3a04c9598dc17debab79",
+        "dicts/zi.pro.dict.yaml": "b61e317c5f85f7044dee351f047672cdd6d2aac5896f6e17a077fefd10f50ea9"
       },
       "moqi": {
-        "dicts/zi.pro.dict.yaml": "7ab78745014fc2fbb175006d49e28384f7c1802f69809404bfe1466dfbd420c5",
-        "dicts/jichu.pro.dict.yaml": "16de0ef96722ac3dba869d0fbd37faeb2fd345ef6603b33a80ac1cb2dde52a77",
         "dicts/cuoyin.pro.dict.yaml": "3b8febc4ad7c7bc4b09e37ab7434923d7c9243a6a46b3f508bbdea76322ebbd5",
-        "dicts/duoyin.pro.dict.yaml": "58d901846155293885399f4535a0c449d07f9ff5bc0e6a1b7c3da2e7b9494b27",
         "dicts/diming.pro.dict.yaml": "f0d5b5d50525856a6f60ae834d00c14e81dee04628fa847d57a17d677ec461ea",
+        "dicts/duoyin.pro.dict.yaml": "58d901846155293885399f4535a0c449d07f9ff5bc0e6a1b7c3da2e7b9494b27",
+        "dicts/jichu.pro.dict.yaml": "fccd2f6c6753aea735c6d8128d62af7fb1bdc937879dfc628c1ebe41fac527be",
         "dicts/mingren.pro.dict.yaml": "8dd5fc5547dfacd584147bf033e09b0ab47cb1a1fc0bb632166163a8a1b61c7e",
-        "dicts/yiren.pro.dict.yaml": "069f4138bc9886f7a98f02bebe29ce9bb596dc976268672858ee1c8556c97bcc"
+        "dicts/yiren.pro.dict.yaml": "069f4138bc9886f7a98f02bebe29ce9bb596dc976268672858ee1c8556c97bcc",
+        "dicts/zi.pro.dict.yaml": "7ab78745014fc2fbb175006d49e28384f7c1802f69809404bfe1466dfbd420c5"
       },
       "flypy": {
-        "dicts/zi.pro.dict.yaml": "37562d5aba16ef4ae22015e3ba33b8de444b0d57a9f17a69560929a35ece5b24",
-        "dicts/jichu.pro.dict.yaml": "b3319567be4a71cfee5d09b325af6b4aab1c152f8a0f057e359e6c407a3cf286",
         "dicts/cuoyin.pro.dict.yaml": "702a8a912415473dc68102850c989d0a63feaea15b36555693d549b9bf7d4156",
-        "dicts/duoyin.pro.dict.yaml": "6b2b551c3cce09981ba5c975d7f3651d538f9f4c780206ec9ff6523eaf59dcb4",
         "dicts/diming.pro.dict.yaml": "9ec48403d8c032974ad7198672877ecb065b969fcdd0eb72f859a19f8ad6e175",
+        "dicts/duoyin.pro.dict.yaml": "6b2b551c3cce09981ba5c975d7f3651d538f9f4c780206ec9ff6523eaf59dcb4",
+        "dicts/jichu.pro.dict.yaml": "7bb7a39cb0ff97ed5c6be564687e06f1332f37c712a3773525c56bcdfc38e8f5",
         "dicts/mingren.pro.dict.yaml": "2bb5eedc21e1bf96ba0841515e0745eddb9f045cf92e5ca6eb8ef04ec3eb7c01",
-        "dicts/yiren.pro.dict.yaml": "3ae26529e9ba82d243a353daba97d4d491edb8a6fcd2a4ab5661f70839ee82dc"
+        "dicts/yiren.pro.dict.yaml": "3ae26529e9ba82d243a353daba97d4d491edb8a6fcd2a4ab5661f70839ee82dc",
+        "dicts/zi.pro.dict.yaml": "37562d5aba16ef4ae22015e3ba33b8de444b0d57a9f17a69560929a35ece5b24"
       },
       "zrm": {
-        "dicts/zi.pro.dict.yaml": "8fc63e402ae011b4acda9d32130f79a1989a4f04a3c9809c9d8fb7e4f8fd984e",
-        "dicts/jichu.pro.dict.yaml": "ff25647c35d63f4eb2e7a25ab2b64ec2855293ce47366e9043d367a77cedff50",
         "dicts/cuoyin.pro.dict.yaml": "cb507ab15a6854ce132b2dd82491303cfaa238b2f19d1f5883f3fe0dfa0de288",
-        "dicts/duoyin.pro.dict.yaml": "9d087129e6237ad087bdf6dcce0c7acdfbde168e32a4d618155a657ba33a1ff7",
         "dicts/diming.pro.dict.yaml": "0a94456cb383b5ddcf1cfe3ea045757700d434cc8bf78a90fa477f6cbe3b22e9",
+        "dicts/duoyin.pro.dict.yaml": "9d087129e6237ad087bdf6dcce0c7acdfbde168e32a4d618155a657ba33a1ff7",
+        "dicts/jichu.pro.dict.yaml": "f58b60d4d28b7d633e8af84d20e2f1c000e25936f52091b693a0d02b72ca7f2d",
         "dicts/mingren.pro.dict.yaml": "11a9fb5128e02a5b49cf53d3c5def5eb048c4be7afb23b577b494403a0ab715f",
-        "dicts/yiren.pro.dict.yaml": "ec251d97fc05474129ac9f7333733114a731d43286eef59126f4f8ef171c4841"
+        "dicts/yiren.pro.dict.yaml": "ec251d97fc05474129ac9f7333733114a731d43286eef59126f4f8ef171c4841",
+        "dicts/zi.pro.dict.yaml": "8fc63e402ae011b4acda9d32130f79a1989a4f04a3c9809c9d8fb7e4f8fd984e"
       },
       "tiger": {
-        "dicts/zi.pro.dict.yaml": "f96de8a3356834dde6637dd58965251a87cb58177f026fac8c8bc21efd1ac6e1",
-        "dicts/jichu.pro.dict.yaml": "4d45cdefee053887ec70111f0fbaf3ce1c399177fce360f97a2c5a72aaf939cf",
         "dicts/cuoyin.pro.dict.yaml": "89ec0647cfff70a58b225a1c759a8068f5236f295f3bed65a67efa86ccd816d7",
-        "dicts/duoyin.pro.dict.yaml": "9023fe137915c5019e49bb685ce965ed9bc9fd635cddab8b263569e70d787863",
         "dicts/diming.pro.dict.yaml": "c2f662da0b299c801568d25026bb3cc2eb22a7613969a28525dbb196228daf1d",
+        "dicts/duoyin.pro.dict.yaml": "9023fe137915c5019e49bb685ce965ed9bc9fd635cddab8b263569e70d787863",
+        "dicts/jichu.pro.dict.yaml": "c10718d7b5f3f56edc3c91997b2efd9ef6805043516a645ee6c2fdc5a52b7567",
         "dicts/mingren.pro.dict.yaml": "4021849df20d07a0b11a58eb08fc41447a6b550a123f33056e2f717ed20d90f9",
-        "dicts/yiren.pro.dict.yaml": "bf877a405633c8a2ee8f8272a57780934e6783f11c215d32d8a64263bb3f4bff"
+        "dicts/yiren.pro.dict.yaml": "bf877a405633c8a2ee8f8272a57780934e6783f11c215d32d8a64263bb3f4bff",
+        "dicts/zi.pro.dict.yaml": "f96de8a3356834dde6637dd58965251a87cb58177f026fac8c8bc21efd1ac6e1"
       },
       "wubi": {
-        "dicts/zi.pro.dict.yaml": "0c6c5aa347875eedfab0b8de9369bda6dd6ce96f3b8666f14149c5cb554c17ac",
-        "dicts/jichu.pro.dict.yaml": "af4be0ec518dd7cb12bc89adfe87f2222b9cd96d0845f4b6001c3b6dce4e4d61",
         "dicts/cuoyin.pro.dict.yaml": "3a598d55f27435eb10d0f0a41dfdf9e455949677cb828e46f71bfdf96555b0f2",
-        "dicts/duoyin.pro.dict.yaml": "dc16e331b7c432efb0472851278229ece647f4fa95a284c0a1718b25325b4b74",
         "dicts/diming.pro.dict.yaml": "817c18cadb78b6bbe0815295689e58c0fba3095e87557f6d02a9745f8e71c718",
+        "dicts/duoyin.pro.dict.yaml": "dc16e331b7c432efb0472851278229ece647f4fa95a284c0a1718b25325b4b74",
+        "dicts/jichu.pro.dict.yaml": "8854bfcbb61b483cfbfae5c8f1ce866eccbe59f99a7a18ef00219d42eccc57bb",
         "dicts/mingren.pro.dict.yaml": "734b415219add50dd4132bbc12c950ec60d9556feba4617307355220b3993e2c",
-        "dicts/yiren.pro.dict.yaml": "45b321d9847cc7a302ce788120e5f2b76446067c956d5695ee202cb608305d40"
+        "dicts/yiren.pro.dict.yaml": "45b321d9847cc7a302ce788120e5f2b76446067c956d5695ee202cb608305d40",
+        "dicts/zi.pro.dict.yaml": "0c6c5aa347875eedfab0b8de9369bda6dd6ce96f3b8666f14149c5cb554c17ac"
       },
       "hanxin": {
-        "dicts/zi.pro.dict.yaml": "0421918817c3570fe17e0a08119f0717186fafe91ab9b64469ae313196c21ee7",
-        "dicts/jichu.pro.dict.yaml": "8fb3c97b87f6dbf53ffeaeccf9f767ca48b1b9a30fce3a5cd5cb9cd85def0516",
         "dicts/cuoyin.pro.dict.yaml": "fb4a9d8a4d73b524ba6c1b72fbaf26fe04ca5521da80d9a56b362b12974e0880",
-        "dicts/duoyin.pro.dict.yaml": "6de397b2e48a62bc9e619c491152028ce7951522c814bda059d9f0f2f84daa8c",
         "dicts/diming.pro.dict.yaml": "4918245aa17f94f084903fc9bb892ed31a32a49b2ef6bf30dab336c96bc5e7da",
+        "dicts/duoyin.pro.dict.yaml": "6de397b2e48a62bc9e619c491152028ce7951522c814bda059d9f0f2f84daa8c",
+        "dicts/jichu.pro.dict.yaml": "db2b870dbbf0a4730446655c01dec1aad7967c35623dd798c8eaee693ceaa14d",
         "dicts/mingren.pro.dict.yaml": "120204e02bbef45e268457bb17468db2c4c5aed8dcc92fb0a864805ec0bbd305",
-        "dicts/yiren.pro.dict.yaml": "dd7068c5c63442e896f46bfcb6b229a211c5020cb8ae657516ad22b8e5e20339"
+        "dicts/yiren.pro.dict.yaml": "dd7068c5c63442e896f46bfcb6b229a211c5020cb8ae657516ad22b8e5e20339",
+        "dicts/zi.pro.dict.yaml": "0421918817c3570fe17e0a08119f0717186fafe91ab9b64469ae313196c21ee7"
       },
       "shouyou": {
-        "dicts/zi.pro.dict.yaml": "543d79a4f49cac2a9e521f4eb63cb05d30c65ef9fd5b91ec834b1986005be317",
-        "dicts/jichu.pro.dict.yaml": "97d11589b2f0cd3a4f5c70bf2f315d43320a97be1b4531191b0fa7d8aa9ea5bd",
         "dicts/cuoyin.pro.dict.yaml": "a8dc0c12839d864b46dd2de6b401cdec79cf94360e1e6a18bc514bb87f4aaacd",
-        "dicts/duoyin.pro.dict.yaml": "13670b84edee218a807dd1bf0b8f877352a542b6f239821453a1be26bb19a05c",
         "dicts/diming.pro.dict.yaml": "b8b9c1f6dc620b68354fde42ae9225aac9b52b76f0e50a8d1016af868c1529d3",
+        "dicts/duoyin.pro.dict.yaml": "13670b84edee218a807dd1bf0b8f877352a542b6f239821453a1be26bb19a05c",
+        "dicts/jichu.pro.dict.yaml": "9e3f8059954b76d8fe6a91f63ad49aae0ed835ae736f4f1c0789216d050d64a8",
         "dicts/mingren.pro.dict.yaml": "72cee71cac5018be32730d9c82134c52066b2c446da86792d66b4e849ec9c84c",
-        "dicts/yiren.pro.dict.yaml": "91ac82edac46d83374c9b29215cf034c12bc769fea4d74d1ca71724654ab1de2"
+        "dicts/yiren.pro.dict.yaml": "91ac82edac46d83374c9b29215cf034c12bc769fea4d74d1ca71724654ab1de2",
+        "dicts/zi.pro.dict.yaml": "543d79a4f49cac2a9e521f4eb63cb05d30c65ef9fd5b91ec834b1986005be317"
       },
       "shyplus": {
-        "dicts/zi.pro.dict.yaml": "f4a06ffd3ad43a1ba4cad684ac733091249b1254e6b82b2c99a71e11ce25e761",
-        "dicts/jichu.pro.dict.yaml": "9029a0dea5654bc6ca325ca91bbe124c82db562de027463720ab335bb26b2334",
         "dicts/cuoyin.pro.dict.yaml": "17176cdcaed48cab07010f023026d4caafee6f2de5391b3f2dfd9e1541fd734b",
-        "dicts/duoyin.pro.dict.yaml": "cd279dd1f879efbd8e6c5e76e901b5b2770609476906225a196d6124c1f6c498",
         "dicts/diming.pro.dict.yaml": "b7a6476a571fcf043e69b72c40ec7323f9638ffc1c3415992440caa83bbf034e",
+        "dicts/duoyin.pro.dict.yaml": "cd279dd1f879efbd8e6c5e76e901b5b2770609476906225a196d6124c1f6c498",
+        "dicts/jichu.pro.dict.yaml": "b51dd21b7c647a2b1e52bcbacfba9ba3a592bf12837705dafaa21b46585ec1c9",
         "dicts/mingren.pro.dict.yaml": "6f3dc5d9e45af76bb96b072f003e5909c1ead31ce0a051e6aa2d204072d24998",
-        "dicts/yiren.pro.dict.yaml": "044f3bd76e566ccb89a4b51030c8518fa053f3e13500bb5bf2527141a052dea4"
+        "dicts/yiren.pro.dict.yaml": "044f3bd76e566ccb89a4b51030c8518fa053f3e13500bb5bf2527141a052dea4",
+        "dicts/zi.pro.dict.yaml": "f4a06ffd3ad43a1ba4cad684ac733091249b1254e6b82b2c99a71e11ce25e761"
       }
     },
     "chaifen": {
@@ -218,5 +218,205 @@
       "shouyou": "3685cf788ac1d58c33246acb021937c4f02e4657e8689b5e01328867f14b3207",
       "shyplus": "cea03c7986a686a3763d8682c2d6c2d26bdd892d2f2adeb0eaa9b07d2f26fb2f"
     }
+  },
+  "dicts_snapshot": {
+    "format": "bamboo.wanxiang.dicts-snapshot/1",
+    "repository": "amzxyz/rime-wanxiang-data",
+    "repository_url": "https://github.com/amzxyz/rime-wanxiang-data",
+    "ref": "wanxiang",
+    "commit": "eec6c4d597d86b2eddf7df744e94e83a42921a6d",
+    "synced_at": "2026-12-29T12:39:46Z",
+    "license": "CC-BY-4.0",
+    "builtin": {
+      "abbrev": {
+        "path": "dicts/abbrev.dict.yaml",
+        "size": 558081,
+        "sha256": "f393b0f89cbe9bcbc3501cf1edfd313712c82f8f008b334004adf41ad62ffb8a",
+        "name": "abbrev",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 34124,
+        "import_tables": []
+      },
+      "cuoyin": {
+        "path": "dicts/cuoyin.dict.yaml",
+        "size": 8189,
+        "sha256": "cdf3acd5626cf67a0fb255b1017a85064e0c395f08a778a76cc0b3087df7babb",
+        "name": "cuoyin",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 198,
+        "import_tables": []
+      },
+      "diming": {
+        "path": "dicts/diming.dict.yaml",
+        "size": 3308603,
+        "sha256": "cebdd0e396dcf8d76ef28a9f87be1df47c27e315e11b017af7ee814055a3b1dd",
+        "name": "diming",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 89476,
+        "import_tables": []
+      },
+      "duoyin": {
+        "path": "dicts/duoyin.dict.yaml",
+        "size": 129188,
+        "sha256": "84f377f0ccc1a02b7853e9bbd03aa5f1a207260dc591d1ee74be1662c0720e20",
+        "name": "duoyin",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 4449,
+        "import_tables": []
+      },
+      "en": {
+        "path": "dicts/en.dict.yaml",
+        "size": 1568914,
+        "sha256": "3caf6a21c09c3b92a5167223a6a09f10b7fee0e32ffdb62415bbc0a946dcf551",
+        "name": "wanxiang_english",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 73159,
+        "import_tables": []
+      },
+      "jichu": {
+        "path": "dicts/jichu.dict.yaml",
+        "size": 51871804,
+        "sha256": "f6545706f2a108b40bafaaa26153985667794643d2654a00f68147c4c8177dcb",
+        "name": "jichu",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 1574680,
+        "import_tables": []
+      },
+      "mingren": {
+        "path": "dicts/mingren.dict.yaml",
+        "size": 671794,
+        "sha256": "a0b986fe792a0b4224aa07a941d801d18cc1ec25daa63782848ae5b21c8dacbb",
+        "name": "mingren",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 22293,
+        "import_tables": []
+      },
+      "mixed": {
+        "path": "dicts/mixed.dict.yaml",
+        "size": 35708,
+        "sha256": "7985fcbb897da478c0a5836be464a0ec411bc5181ef6858df0876016de6e69cd",
+        "name": "mixed",
+        "version": "LTS",
+        "sort": "original",
+        "entries": 1808,
+        "import_tables": []
+      },
+      "t9_abbrev": {
+        "path": "dicts/t9_abbrev.dict.yaml",
+        "size": 514668,
+        "sha256": "ec1cab1527718a4c90c6d893ae0e68ee874636f7226aa60f4b44cbe3dbe2b35b",
+        "name": "t9_abbrev",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 31532,
+        "import_tables": []
+      },
+      "yiren": {
+        "path": "dicts/yiren.dict.yaml",
+        "size": 424178,
+        "sha256": "69b28543fe08526f1ddb6b2a0bfc5a4fb24cf1540748acfe357bb74b3df3ab17",
+        "name": "yiren",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 14447,
+        "import_tables": []
+      },
+      "zi": {
+        "path": "dicts/zi.dict.yaml",
+        "size": 616595,
+        "sha256": "72d19be950e11a71688b1991534f35ddc9a56fcbf6692baa7524cdf8be478777",
+        "name": "zi",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 51053,
+        "import_tables": []
+      }
+    },
+    "extras": [
+      {
+        "id": "shici",
+        "name": "shici",
+        "path": "dicts/shici.dict.yaml",
+        "size": 16425179,
+        "sha256": "f261b39fadf9a8889548bec72fc738d85ed7533b37940737ed90c34c50194a3b",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 335208,
+        "import_tables": []
+      },
+      {
+        "id": "wuzhong",
+        "name": "wuzhong",
+        "path": "dicts/wuzhong.dict.yaml",
+        "size": 2422502,
+        "sha256": "95bbc33d25352552c2d7eb71d5ea77ca0b81cae473e55517969bfeeb2e36861d",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 66260,
+        "import_tables": []
+      },
+      {
+        "id": "huaxue",
+        "name": "huaxue",
+        "path": "dicts/huaxue.dict.yaml",
+        "size": 1452906,
+        "sha256": "b52d7872b5a56af3518a88151facc71f9ebadf591bf2cd77262dd31829235675",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 33091,
+        "import_tables": []
+      },
+      {
+        "id": "yaopin",
+        "name": "yaopin",
+        "path": "dicts/yaopin.dict.yaml",
+        "size": 898631,
+        "sha256": "0eeb3636b3fa59fc274d4a9713ce588511baabf215bff71c5fb096e90f9c59aa",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 19924,
+        "import_tables": []
+      },
+      {
+        "id": "yixue",
+        "name": "yixue",
+        "path": "dicts/yixue.dict.yaml",
+        "size": 1108664,
+        "sha256": "beb4ecf14eee281594b989221e4c3b166a7f39fa3df8436283393cc692b4d037",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 21428,
+        "import_tables": []
+      },
+      {
+        "id": "fangyan",
+        "name": "fangyan",
+        "path": "dicts/fangyan.dict.yaml",
+        "size": 8775,
+        "sha256": "2c7abc838556c622ccb7dc7f7fa62cacc3292982b5f116cf18f7d5a634f09a04",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 338,
+        "import_tables": []
+      },
+      {
+        "id": "taifeng",
+        "name": "taifeng",
+        "path": "dicts/taifeng.dict.yaml",
+        "size": 8381,
+        "sha256": "2d90ab6866a54207c1be91c6661cf3fc8355da3464815b46d74488e6e3b9b23b",
+        "version": "LTS",
+        "sort": "by_weight",
+        "entries": 217,
+        "import_tables": []
+      }
+    ]
   }
 }

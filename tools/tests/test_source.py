@@ -52,7 +52,7 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(len(index["common_files"]), 72)
         self.assertEqual(len(index["base_only_files"]), 24)
         self.assertEqual(len(index["common_files"]) + len(index["base_only_files"]), 96)
-        self.assertEqual(index["pro_overlay_dir"], "variants/wanxiang-pro")
+        self.assertEqual(index["pro_overlay_dir"], "bamboo/variants/wanxiang-pro")
         self.assertEqual(len(index["pro_overlay_files"]), 4)
         self.assertEqual(len(index["pro_generated_dicts"]), 7)
         self.assertEqual([a["aux"] for a in index["auxiliary"]], list(migrate_aux.SCHEMES))
@@ -65,8 +65,11 @@ class SourceTests(unittest.TestCase):
         for rel in index["pro_overlay_files"]:
             self.assertTrue((build.PRO / rel).is_file(), rel)
         for item in index["auxiliary"]:
-            self.assertTrue((build.AUX / item["codes"]).is_file(), item["codes"])
-            self.assertTrue((build.AUX / item["chaifen"]).is_file(), item["chaifen"])
+            for label in ("codes", "chaifen"):
+                rel = item[label].removeprefix(build.RESOURCE_DIR + "/")
+                self.assertEqual(rel, "codes/" + item["aux"] + ".yaml" if label == "codes"
+                                 else "chaifen/chaifen_" + item["aux"] + ".txt")
+                self.assertTrue((build.AUX / rel).is_file(), item[label])
 
     def test_codes_accept_legacy_quoted_entries(self):
         quoted = (
