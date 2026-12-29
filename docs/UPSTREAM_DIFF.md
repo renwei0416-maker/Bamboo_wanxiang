@@ -1,0 +1,68 @@
+# 与上游 rime-wanxiang v18.4.3 的差异
+
+对照基准是 **v18.4.3 标签树**（`a163bd276ce96b569d9b3b76402460dd68f6ae26`）。GitHub Release 的 Base/wx/zrm 三个资产与标签不一致的发现见 `DATA_AND_VARIANTS.md`；本仓库不把那些旧快照当作基准。
+
+## 1. `source` 中保存的上游材料
+
+| `sources/` 路径 | 内容 | 与上游的关系 |
+| --- | --- | --- |
+| `upstream/base/` | 97 文件 | 标签运行时文件；92 个逐字节原样，5 个 `opencc/wanxiang/*.ocd2` 是上游生成的二进制（与九个上游 Pro 整包中同名文件字节一致）。保留上游 `README.md`、`AGENTS.md` 仅作来源。 |
+| `upstream/pro/` | 4 个模板 | `default.yaml`、`wanxiang_pro.schema.yaml`、`wanxiang_pro.dict.yaml`、`custom/wanxiang_pro.custom.yaml`，取自标签 `custom/` 下的模板（上游各 Pro 整包中亦相同）。 |
+| `upstream/wubi/chaifen.txt` | 1 文件 | 与标签 `custom/wubi_chaifen.txt` 相同；取自五笔 Pro 整包（上游脚本不对 wubi 生成拆表）。 |
+| `upstream/auxiliary/aux_code.csv` | 1 文件 | 标签 `custom/aux_code.csv` 原样。 |
+| `tools/upstream/aux_go.py` | 1 文件 | 标签 `.github/workflows/scripts/aux_go.py` 原样（仅作来源/算法对照）。 |
+| `auxiliary/*` | 9 版规范源 | 非上游文件形式：从 CSV 迁移的 YAML 明文码源，以及从生成结果迁移/选取的 9 份拆表。 |
+| `bamboo/*`、`templates/*`、`docs/*`、`tools/*` | 本仓库内容 | 自写/生成，不来自上游。 |
+
+## 2. main 的 Base 运行时 vs 上游 Base
+
+main 根方案文件 = 上游 Base 运行时子集 95 文件 + 本仓库 `wanxiang_bamboo.dict.yaml` = 96。
+
+| 差异 | 数量 | 说明 |
+| --- | ---: | --- |
+| 不进入 main 的上游文件 | 2 | 上游 `README.md`、`AGENTS.md` 是仓库文档，不是方案运行所需；根 `README.md` 改由本仓库模板生成。 |
+| `wanxiang_t9.schema.yaml`、`wanxiang_t9i.schema.yaml` | 2 文件各 1 行 | `dictionary: wanxiang_lite` → `dictionary: wanxiang`。上游 Base 子集不含 `wanxiang_lite`（它是上游 Lite 构建才有的词典）；不改会让 T9 方案指向不存在的词典。 |
+| `wanxiang.dict.yaml` | 1 行 | `import_tables` 的 `...` 前增加 `- wanxiang_bamboo`。 |
+| `wanxiang_bamboo.dict.yaml` | 新增 1 文件 | 空增量层（表头 + `...`，本仓库版本 0.1.0）。 |
+| `default.yaml`、`wanxiang.schema.yaml`、`wanxiang_algebra.yaml`、其余 lua/opencc/词库等 | — | 与上游源逐字节一致（hash 见 `upstream.lock.json`）。Base 默认只启用 `wanxiang`。 |
+| main 额外文件 | 29 | `index.yaml`、`manifest.json`、`README.md`、`NOTICE.md`、`LICENSE`、`.gitattributes`、`.gitignore`、9 `codes/*.yaml`、9 `chaifen/*.txt`、4 `variants/wanxiang-pro/*`、以及根运行时以外的上述文件；**不是**上游方案的一部分，不参与 Rime 加载。 |
+
+main 根还有本仓库自己的 `NOTICE.md`、`LICENSE`（取自上游/CC BY 4.0）、`version.txt`（上游 18.4.3，未改）。
+
+### T9/T9i 说明
+
+- 上游 Base 的 T9/T9i 属于 Base 的附加按键方案（默认不启用）；本仓库保持它们在根运行时，不单列部署目标。
+- `wanxiang_t9i.schema.yaml` 另外引用了 **`t9_processor`**（上游元书 T9 处理器）。官方 librime 1.19.0 不含这个 processor；在官方内核探针里日志出现 `error creating processor: 't9_processor'`，但 T9i 的翻译/候选仍出现（见 `VERIFICATION.md`）。我们**没有**新增、伪造或删除该组件，这属于上游方案对特定内核的依赖边界。
+- `wanxiang_t9.schema.yaml` 不引用 `t9_processor`，只依赖标准 T9 翻译；隔离探针中 `64426` → 你好。
+
+## 3. Pro 目标 vs 上游 Pro 整包
+
+上游九个 Pro 整包（除 wx/zrm 是旧 Release 快照外，其余七个与标签一致）包含的内容 = 公共/Base 混合目录 + Pro schema/dict + 7 个生成词典 + `lua/data/chaifen.txt` + 一些通用文件。本仓库的 Pro 渲染结果按“公共 + Base 分离”模型输出 84 个文件：
+
+| Pro 目标内容 | 数量 | 来源 |
+| --- | ---: | --- |
+| `common_files` | 72 | main 中 Base 与 Pro 共用部分（lua、opencc 编译字典、公共词库、custom 公共项、weasel.yaml 等） |
+| Pro 模板 | 4 | `default.yaml`、`wanxiang_pro.schema.yaml`、`wanxiang_pro.dict.yaml`、`custom/wanxiang_pro.custom.yaml` |
+| 注入生成的词库 | 7 | `dicts/{cuoyin,diming,duoyin,jichu,mingren,yiren,zi}.pro.dict.yaml` |
+| 拆分表 | 1 | `chaifen/chaifen_<aux>.txt` → `lua/data/chaifen.txt` |
+
+与上游包相比：
+
+1. **不包含 Base 专属文件**（24 个）：Base 主 schema/dict、`default.yaml`、未注入的 7 个 Base 词库、T9/T9i 三件套、`wanxiang_abbrev_t9.dict.yaml`、`custom/wanxiang.custom.yaml`、`custom_phrase.txt`、Base 的 `lua/data/chaifen.txt` 占位、5 个 opencc 文本源。Pro 用 Pro default/schema/dict 与生成词库替代。Pro 整包里不会出现 T9 文件（与上游 Pro 整包一致，Pro 的 schema_list 只有 `wanxiang_pro`）。
+2. **7 个 `.pro.dict.yaml` 不在 main 中**：main 只保存 Base 词库 + 规范源 + 模板；部署时由 `deploy.py` 生成，字节与锁文件 `generated_reference` 一致、并与与标签一致的七个上游 Pro 整包对应文件一致。wx/zrm 的 Release 旧快照不用于对照（它们 ≠ 标签生成结果），标签生成结果 = 本仓库生成结果。
+3. **模板**：`default.yaml`、`wanxiang_pro.schema.yaml`、`custom/wanxiang_pro.custom.yaml` 与上游模板字节一致；`wanxiang_pro.dict.yaml` = 上游模板 + `import_tables` 的 `...` 前加 `- wanxiang_bamboo`。
+4. **`custom/` 位置**：模板中的 `custom/wanxiang_pro.custom.yaml` 在部署输出仍是 `custom/` 下的样例；Rime 实际读取根部的 `*.custom.yaml`/`*.schema.yaml` 覆盖。是否复制/改名由宿主负责（与上游包把用户 custom 示例放 `custom/` 的惯例一致）。
+5. **本仓库元数据**：Pro 输出不带 index/manifest/codes/chaifen/variants/README 等；这些留在 main 与宿主手中，渲染输出只含方案文件。
+6. **版本**：上游 `version.txt` 18.4.3；本仓库 `index.yaml`/zip 版本 0.2.0，方案根 `version.txt` 保持 18.4.3。
+
+## 4. 辅助码与词库注入
+
+- 上游 `aux_go.py` 从 `custom/aux_code.csv` 按列名生成每版 `.pro.dict.yaml`（把码追加到词条读音后，`;` 连接）并把 `custom/<aux>_chaifen.txt` 写到 `lua/data/chaifen.txt`；wubi 拆表不由脚本生成，取静态文件。
+- 本仓库把 CSV 迁移成九份 YAML 规范源（明文，供应用直接读和部署器渲染）；部署器的注入/对齐逻辑按上游实现（含英文/非汉字/多音词的切分规则）——输出以锁文件的 63 个参考哈希核验。规范源保留原表顺序、码列表与重复行信息（当前无重复行）；不修改上游码值、词条、词频。
+- 拆分表九份与迁移前上游生成结果（或 wubi 静态）逐字节一致；其哈希在 `generated_reference.chaifen`。
+- 上游 `aux_code.csv` 与 `aux_go.py` 仍保存在 `source` 供追溯与 `migrate_aux.py --check`；main/Pro 渲染不读取 CSV 或上游脚本。
+
+## 5. 上游许可与来源记录
+
+- 上游仓库与数据仓库均为 CC BY 4.0；本仓库未拷贝 `rime-wanxiang-data` 的代码/数据，也没有再分发九个上游 Pro 整包或 Release 资产。仅将标签运行时文件、模板、CSV、静态拆表及其必要派生结果纳入仓库；原文署名/许可见 `NOTICE.md`、`LICENSE` 与 `upstream.lock.json`。
+- 所有上游来源 SHA-256、资产对照、生成物期望哈希均在 `upstream.lock.json` 中，可逐项复核。

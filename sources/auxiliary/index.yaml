@@ -1,0 +1,66 @@
+# 由 tools/migrate_aux.py 从上游 v18.4.3 aux_code.csv 迁移；手改后请重跑 build.py check-source。
+format: bamboo-aux-index/1
+variants:
+  - id: pro-wx
+    aux: "wx"
+    name: "万象"
+    title: "万象拼音PRO · 万象辅码"
+    codes: "codes/wx.yaml"
+    chaifen: "chaifen/chaifen_wx.txt"
+    source_column: "万象"
+  - id: pro-moqi
+    aux: "moqi"
+    name: "墨奇"
+    title: "万象拼音PRO · 墨奇辅码"
+    codes: "codes/moqi.yaml"
+    chaifen: "chaifen/chaifen_moqi.txt"
+    source_column: "墨奇"
+  - id: pro-flypy
+    aux: "flypy"
+    name: "野鹤"
+    title: "万象拼音PRO · 野鹤辅码"
+    codes: "codes/flypy.yaml"
+    chaifen: "chaifen/chaifen_flypy.txt"
+    source_column: "野鹤"
+  - id: pro-zrm
+    aux: "zrm"
+    name: "自然码"
+    title: "万象拼音PRO · 自然码辅码"
+    codes: "codes/zrm.yaml"
+    chaifen: "chaifen/chaifen_zrm.txt"
+    source_column: "自然码"
+  - id: pro-tiger
+    aux: "tiger"
+    name: "虎码首末"
+    title: "万象拼音PRO · 虎码首末辅码"
+    codes: "codes/tiger.yaml"
+    chaifen: "chaifen/chaifen_tiger.txt"
+    source_column: "虎码首末"
+  - id: pro-wubi
+    aux: "wubi"
+    name: "五笔前2"
+    title: "万象拼音PRO · 五笔前2辅码"
+    codes: "codes/wubi.yaml"
+    chaifen: "chaifen/chaifen_wubi.txt"
+    source_column: "五笔前2"
+  - id: pro-hanxin
+    aux: "hanxin"
+    name: "汉心码"
+    title: "万象拼音PRO · 汉心码辅码"
+    codes: "codes/hanxin.yaml"
+    chaifen: "chaifen/chaifen_hanxin.txt"
+    source_column: "汉心码"
+  - id: pro-shouyou
+    aux: "shouyou"
+    name: "首右"
+    title: "万象拼音PRO · 首右辅码"
+    codes: "codes/shouyou.yaml"
+    chaifen: "chaifen/chaifen_shouyou.txt"
+    source_column: "首右"
+  - id: pro-shyplus
+    aux: "shyplus"
+    name: "首右Plus"
+    title: "万象拼音PRO · 首右Plus辅码"
+    codes: "codes/shyplus.yaml"
+    chaifen: "chaifen/chaifen_shyplus.txt"
+    source_column: "首右Plus"

@@ -1,0 +1,222 @@
+{
+  "format": "bamboo.upstream.lock/2",
+  "repository": "amzxyz/rime-wanxiang",
+  "repository_url": "https://github.com/amzxyz/rime-wanxiang",
+  "release": "v18.4.3",
+  "release_commit": "a163bd276ce96b569d9b3b76402460dd68f6ae26",
+  "release_url": "https://github.com/amzxyz/rime-wanxiang/releases/tag/v18.4.3",
+  "published_at": "2026-12-28T08:07:26Z",
+  "license": "CC-BY-4.0",
+  "source_policy": {
+    "authoritative": "v18.4.3 GitHub 标签树（commit a163bd276ce96b569d9b3b76402460dd68f6ae26）",
+    "reason": "2026-12-29 核对发现 GitHub Release 资产相互矛盾：release base zip 与 wx/zrm 两个 Pro 整包内嵌旧快照（README、version.txt=18.4.2、algebra、lua 等旧于标签），而 moqi/flypy/tiger/wubi/hanxin/shouyou/shyplus 七个整包与标签树一致。因此以标签树为数据基准，Release 资产只作来源记录与对照。",
+    "tag_archive": {
+      "name": "v18.4.3.zip",
+      "url": "https://codeload.github.com/amzxyz/rime-wanxiang/zip/refs/tags/v18.4.3",
+      "size": 30192571,
+      "sha256": "431a1b281eaba83d236671875ab525bedc6d583cac5bb362a80eb67bbc7802de"
+    },
+    "base_selection": {
+      "files": 97,
+      "identical_to_tag": 92,
+      "compiled_opencc_ocd2": 5,
+      "note": "sources/upstream/base 是标签树的运行时子集（不含 docs、.github、未启用的 lite/pure/Pro 模板等，也不含 AGENTS 之外的开发文件）。其中 92 个文件与标签树逐字节一致；另有 opencc/wanxiang 下 5 个 .ocd2：标签树只提供 .txt 源，上游工作流用 opencc_dict 编译，且 9 个上游整包里的这 5 个 .ocd2 字节完全相同，本仓库原样保留该编译产物。"
+    }
+  },
+  "release_asset_evidence": {
+    "note": "2026-12-29 核对记录：Release 资产内嵌快照并不完全一致；仅作来源记录/对照，不用于生成。",
+    "base": {
+      "name": "rime-wanxiang-base.zip",
+      "size": 26349839,
+      "sha256": "c9c599ea24ae3e1711784d0e11ea77f1d8d541bde147e868e29909a635135439",
+      "tag_consistent": false,
+      "note": "官方 Release 资产，但内嵌旧快照（version.txt=18.4.2、README/wanxiang_algebra.yaml/lua 等旧于标签树），仅作记录，不作为 source 依据。"
+    },
+    "aux_tag_consistency": {
+      "wx": false,
+      "zrm": false,
+      "moqi": true,
+      "flypy": true,
+      "tiger": true,
+      "wubi": true,
+      "hanxin": true,
+      "shouyou": true,
+      "shyplus": true
+    },
+    "aux_assets": {
+      "wx": {
+        "name": "rime-wanxiang-wx-fuzhu.zip",
+        "size": 30619376,
+        "sha256": "6e3060e5c459720e16db9fa6844b0daa09383f8ec0d2df966fd8886bf61b5f8b"
+      },
+      "moqi": {
+        "name": "rime-wanxiang-moqi-fuzhu.zip",
+        "size": 30718678,
+        "sha256": "87bb85c71d856a601878c79f76f9423efc49bd4b4bfa62d4947ef9d923f55c4d"
+      },
+      "flypy": {
+        "name": "rime-wanxiang-flypy-fuzhu.zip",
+        "size": 30604590,
+        "sha256": "b8ac24f2bc6d4ca57986e432490de72d6444e45b1aa6ea8bea61e310d6eb4be1"
+      },
+      "zrm": {
+        "name": "rime-wanxiang-zrm-fuzhu.zip",
+        "size": 31752099,
+        "sha256": "1944b1181fe97b38840ad3f515b6557045a4bafbe5423ad5232a6052726230fe"
+      },
+      "tiger": {
+        "name": "rime-wanxiang-tiger-fuzhu.zip",
+        "size": 30675000,
+        "sha256": "0626b451fd112ea627b25bbe79a24eef245e0b5c4564effe74d06f5ea424326c"
+      },
+      "wubi": {
+        "name": "rime-wanxiang-wubi-fuzhu.zip",
+        "size": 30469189,
+        "sha256": "9f749055aa307dc62eb6e24709d536fd7612a02531aa0c74009337082374e2be"
+      },
+      "hanxin": {
+        "name": "rime-wanxiang-hanxin-fuzhu.zip",
+        "size": 30244617,
+        "sha256": "985b83c7f69f091a7d33a793d6b00ee705c05ed3c5467f2132d72303014fda61"
+      },
+      "shouyou": {
+        "name": "rime-wanxiang-shouyou-fuzhu.zip",
+        "size": 29969343,
+        "sha256": "aa2590e7b0a63990d1b96d8648b9cf9b092ac0ab403eda4cf3905dde33906fb6"
+      },
+      "shyplus": {
+        "name": "rime-wanxiang-shyplus-fuzhu.zip",
+        "size": 30194433,
+        "sha256": "529026a4fa87f2da084c10e7e2f4a437a126842e2f2f19be65f218a7dd78a87e"
+      }
+    }
+  },
+  "auxiliary_source": {
+    "path": "sources/upstream/auxiliary/aux_code.csv",
+    "size": 3016458,
+    "sha256": "7c53eb354fc1fc4fb7a7b87a9aea0c6204346234ed70bb36375957f80c8c7131",
+    "upstream_path": "custom/aux_code.csv",
+    "upstream_ref": "v18.4.3"
+  },
+  "auxiliary_generator": {
+    "path": "tools/upstream/aux_go.py",
+    "size": 13723,
+    "sha256": "5cdfc95e4023ab4cd1577fe528f23b5da589c20b70279666917dc531a5485123",
+    "upstream_path": ".github/workflows/scripts/aux_go.py",
+    "upstream_ref": "v18.4.3"
+  },
+  "static_aux_data": {
+    "wubi": {
+      "path": "sources/upstream/wubi/chaifen.txt",
+      "size": 699643,
+      "sha256": "5a6592a8c9e7e225793d346eccd60980eeccf4cc57a1764053a185e0edf13d04",
+      "upstream_asset": "rime-wanxiang-wubi-fuzhu.zip",
+      "upstream_path": "lua/data/chaifen.txt",
+      "note": "上游 aux_go.py 的 write_chaifen_files() 显式跳过 wubi；该文件取自上游 v18.4.3 的 wubi Pro 整包，原样保存，与标签树 custom/wubi_chaifen.txt 相同。"
+    }
+  },
+  "canonical_auxiliary": {
+    "format": "bamboo-aux-index/1",
+    "index": "sources/auxiliary/index.yaml",
+    "codes_dir": "sources/auxiliary/codes",
+    "chaifen_dir": "sources/auxiliary/chaifen",
+    "note": "由 tools/migrate_aux.py 从原始 CSV 迁移；main 中为 codes/<aux>.yaml（明文 YAML 规范源，未注入）；部署时由调用方或参考部署器读取它生成 7 个 Pro 词库；chaifen 为每版原样数据。tools/migrate_aux.py --check 校验规范源与 CSV 派生结果一致。"
+  },
+  "generated_reference": {
+    "note": "由本仓库规范源生成的期望 SHA-256。9 个版本 × 7 个 Pro 词库；chaifen 与各版规范源相同。旧版上游整包与标签树资产不一致的说明见 source_policy/release_asset_evidence。",
+    "pro_dicts": {
+      "wx": {
+        "dicts/zi.pro.dict.yaml": "b61e317c5f85f7044dee351f047672cdd6d2aac5896f6e17a077fefd10f50ea9",
+        "dicts/jichu.pro.dict.yaml": "275064caacd54926f5c96f89e05861a3ec44a9ce478810bd1c37472f53187623",
+        "dicts/cuoyin.pro.dict.yaml": "ba1c54ffa37362b9061e2fcc58501a79aebecc4dacbb15b67e7daeabc9ad343b",
+        "dicts/duoyin.pro.dict.yaml": "b402aebf882e5fbc2703a7420e5248ca200729c136fe45cdff7197d91bd36b9d",
+        "dicts/diming.pro.dict.yaml": "f00b324cb60c9891036f123d09b90111d35df41d483b0446f148d257c29ade4a",
+        "dicts/mingren.pro.dict.yaml": "96f0b9593cab7cdfdfdf252a32e57322ebdd756f2d779c976cb284adbaa4ed77",
+        "dicts/yiren.pro.dict.yaml": "dec76fc6181c6e29a600c7eee962400a3b67817040cb3a04c9598dc17debab79"
+      },
+      "moqi": {
+        "dicts/zi.pro.dict.yaml": "7ab78745014fc2fbb175006d49e28384f7c1802f69809404bfe1466dfbd420c5",
+        "dicts/jichu.pro.dict.yaml": "16de0ef96722ac3dba869d0fbd37faeb2fd345ef6603b33a80ac1cb2dde52a77",
+        "dicts/cuoyin.pro.dict.yaml": "3b8febc4ad7c7bc4b09e37ab7434923d7c9243a6a46b3f508bbdea76322ebbd5",
+        "dicts/duoyin.pro.dict.yaml": "58d901846155293885399f4535a0c449d07f9ff5bc0e6a1b7c3da2e7b9494b27",
+        "dicts/diming.pro.dict.yaml": "f0d5b5d50525856a6f60ae834d00c14e81dee04628fa847d57a17d677ec461ea",
+        "dicts/mingren.pro.dict.yaml": "8dd5fc5547dfacd584147bf033e09b0ab47cb1a1fc0bb632166163a8a1b61c7e",
+        "dicts/yiren.pro.dict.yaml": "069f4138bc9886f7a98f02bebe29ce9bb596dc976268672858ee1c8556c97bcc"
+      },
+      "flypy": {
+        "dicts/zi.pro.dict.yaml": "37562d5aba16ef4ae22015e3ba33b8de444b0d57a9f17a69560929a35ece5b24",
+        "dicts/jichu.pro.dict.yaml": "b3319567be4a71cfee5d09b325af6b4aab1c152f8a0f057e359e6c407a3cf286",
+        "dicts/cuoyin.pro.dict.yaml": "702a8a912415473dc68102850c989d0a63feaea15b36555693d549b9bf7d4156",
+        "dicts/duoyin.pro.dict.yaml": "6b2b551c3cce09981ba5c975d7f3651d538f9f4c780206ec9ff6523eaf59dcb4",
+        "dicts/diming.pro.dict.yaml": "9ec48403d8c032974ad7198672877ecb065b969fcdd0eb72f859a19f8ad6e175",
+        "dicts/mingren.pro.dict.yaml": "2bb5eedc21e1bf96ba0841515e0745eddb9f045cf92e5ca6eb8ef04ec3eb7c01",
+        "dicts/yiren.pro.dict.yaml": "3ae26529e9ba82d243a353daba97d4d491edb8a6fcd2a4ab5661f70839ee82dc"
+      },
+      "zrm": {
+        "dicts/zi.pro.dict.yaml": "8fc63e402ae011b4acda9d32130f79a1989a4f04a3c9809c9d8fb7e4f8fd984e",
+        "dicts/jichu.pro.dict.yaml": "ff25647c35d63f4eb2e7a25ab2b64ec2855293ce47366e9043d367a77cedff50",
+        "dicts/cuoyin.pro.dict.yaml": "cb507ab15a6854ce132b2dd82491303cfaa238b2f19d1f5883f3fe0dfa0de288",
+        "dicts/duoyin.pro.dict.yaml": "9d087129e6237ad087bdf6dcce0c7acdfbde168e32a4d618155a657ba33a1ff7",
+        "dicts/diming.pro.dict.yaml": "0a94456cb383b5ddcf1cfe3ea045757700d434cc8bf78a90fa477f6cbe3b22e9",
+        "dicts/mingren.pro.dict.yaml": "11a9fb5128e02a5b49cf53d3c5def5eb048c4be7afb23b577b494403a0ab715f",
+        "dicts/yiren.pro.dict.yaml": "ec251d97fc05474129ac9f7333733114a731d43286eef59126f4f8ef171c4841"
+      },
+      "tiger": {
+        "dicts/zi.pro.dict.yaml": "f96de8a3356834dde6637dd58965251a87cb58177f026fac8c8bc21efd1ac6e1",
+        "dicts/jichu.pro.dict.yaml": "4d45cdefee053887ec70111f0fbaf3ce1c399177fce360f97a2c5a72aaf939cf",
+        "dicts/cuoyin.pro.dict.yaml": "89ec0647cfff70a58b225a1c759a8068f5236f295f3bed65a67efa86ccd816d7",
+        "dicts/duoyin.pro.dict.yaml": "9023fe137915c5019e49bb685ce965ed9bc9fd635cddab8b263569e70d787863",
+        "dicts/diming.pro.dict.yaml": "c2f662da0b299c801568d25026bb3cc2eb22a7613969a28525dbb196228daf1d",
+        "dicts/mingren.pro.dict.yaml": "4021849df20d07a0b11a58eb08fc41447a6b550a123f33056e2f717ed20d90f9",
+        "dicts/yiren.pro.dict.yaml": "bf877a405633c8a2ee8f8272a57780934e6783f11c215d32d8a64263bb3f4bff"
+      },
+      "wubi": {
+        "dicts/zi.pro.dict.yaml": "0c6c5aa347875eedfab0b8de9369bda6dd6ce96f3b8666f14149c5cb554c17ac",
+        "dicts/jichu.pro.dict.yaml": "af4be0ec518dd7cb12bc89adfe87f2222b9cd96d0845f4b6001c3b6dce4e4d61",
+        "dicts/cuoyin.pro.dict.yaml": "3a598d55f27435eb10d0f0a41dfdf9e455949677cb828e46f71bfdf96555b0f2",
+        "dicts/duoyin.pro.dict.yaml": "dc16e331b7c432efb0472851278229ece647f4fa95a284c0a1718b25325b4b74",
+        "dicts/diming.pro.dict.yaml": "817c18cadb78b6bbe0815295689e58c0fba3095e87557f6d02a9745f8e71c718",
+        "dicts/mingren.pro.dict.yaml": "734b415219add50dd4132bbc12c950ec60d9556feba4617307355220b3993e2c",
+        "dicts/yiren.pro.dict.yaml": "45b321d9847cc7a302ce788120e5f2b76446067c956d5695ee202cb608305d40"
+      },
+      "hanxin": {
+        "dicts/zi.pro.dict.yaml": "0421918817c3570fe17e0a08119f0717186fafe91ab9b64469ae313196c21ee7",
+        "dicts/jichu.pro.dict.yaml": "8fb3c97b87f6dbf53ffeaeccf9f767ca48b1b9a30fce3a5cd5cb9cd85def0516",
+        "dicts/cuoyin.pro.dict.yaml": "fb4a9d8a4d73b524ba6c1b72fbaf26fe04ca5521da80d9a56b362b12974e0880",
+        "dicts/duoyin.pro.dict.yaml": "6de397b2e48a62bc9e619c491152028ce7951522c814bda059d9f0f2f84daa8c",
+        "dicts/diming.pro.dict.yaml": "4918245aa17f94f084903fc9bb892ed31a32a49b2ef6bf30dab336c96bc5e7da",
+        "dicts/mingren.pro.dict.yaml": "120204e02bbef45e268457bb17468db2c4c5aed8dcc92fb0a864805ec0bbd305",
+        "dicts/yiren.pro.dict.yaml": "dd7068c5c63442e896f46bfcb6b229a211c5020cb8ae657516ad22b8e5e20339"
+      },
+      "shouyou": {
+        "dicts/zi.pro.dict.yaml": "543d79a4f49cac2a9e521f4eb63cb05d30c65ef9fd5b91ec834b1986005be317",
+        "dicts/jichu.pro.dict.yaml": "97d11589b2f0cd3a4f5c70bf2f315d43320a97be1b4531191b0fa7d8aa9ea5bd",
+        "dicts/cuoyin.pro.dict.yaml": "a8dc0c12839d864b46dd2de6b401cdec79cf94360e1e6a18bc514bb87f4aaacd",
+        "dicts/duoyin.pro.dict.yaml": "13670b84edee218a807dd1bf0b8f877352a542b6f239821453a1be26bb19a05c",
+        "dicts/diming.pro.dict.yaml": "b8b9c1f6dc620b68354fde42ae9225aac9b52b76f0e50a8d1016af868c1529d3",
+        "dicts/mingren.pro.dict.yaml": "72cee71cac5018be32730d9c82134c52066b2c446da86792d66b4e849ec9c84c",
+        "dicts/yiren.pro.dict.yaml": "91ac82edac46d83374c9b29215cf034c12bc769fea4d74d1ca71724654ab1de2"
+      },
+      "shyplus": {
+        "dicts/zi.pro.dict.yaml": "f4a06ffd3ad43a1ba4cad684ac733091249b1254e6b82b2c99a71e11ce25e761",
+        "dicts/jichu.pro.dict.yaml": "9029a0dea5654bc6ca325ca91bbe124c82db562de027463720ab335bb26b2334",
+        "dicts/cuoyin.pro.dict.yaml": "17176cdcaed48cab07010f023026d4caafee6f2de5391b3f2dfd9e1541fd734b",
+        "dicts/duoyin.pro.dict.yaml": "cd279dd1f879efbd8e6c5e76e901b5b2770609476906225a196d6124c1f6c498",
+        "dicts/diming.pro.dict.yaml": "b7a6476a571fcf043e69b72c40ec7323f9638ffc1c3415992440caa83bbf034e",
+        "dicts/mingren.pro.dict.yaml": "6f3dc5d9e45af76bb96b072f003e5909c1ead31ce0a051e6aa2d204072d24998",
+        "dicts/yiren.pro.dict.yaml": "044f3bd76e566ccb89a4b51030c8518fa053f3e13500bb5bf2527141a052dea4"
+      }
+    },
+    "chaifen": {
+      "wx": "3044be18d50cd1e631fa5da064a6e534281d361b59954f323efa741aecc45760",
+      "moqi": "70ccb744d4357517f3801255a272ef0515567fe3c91831da6feb01ab842155f4",
+      "flypy": "86e636cf4b7507270d9296689c209bd26c98c02c80720594d44a86a5ce443cdc",
+      "zrm": "939594c5f57708039764ac12e8aa666e61fc97f4875715d7931e2bdf9a0febc4",
+      "tiger": "ac51a99c3b81174ddc0767243196c769b9cfd52474cd2fe6accc7415188714db",
+      "wubi": "5a6592a8c9e7e225793d346eccd60980eeccf4cc57a1764053a185e0edf13d04",
+      "hanxin": "955c245cd5e77b0be9c6fb6da754c02201feb046b6a6cac0bbbbd1894c84ea23",
+      "shouyou": "3685cf788ac1d58c33246acb021937c4f02e4657e8689b5e01328867f14b3207",
+      "shyplus": "cea03c7986a686a3763d8682c2d6c2d26bdd892d2f2adeb0eaa9b07d2f26fb2f"
+    }
+  }
+}

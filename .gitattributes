@@ -1,0 +1,7 @@
+# 词库、模板和生成物必须逐字节保真（含 SHA-256 校验）。
+# 禁止 Git 的换行转换；图片按二进制处理。
+* -text
+*.jpg binary
+*.png binary
+*.bin binary
+*.zip binary
