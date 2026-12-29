@@ -1,0 +1,663 @@
+{
+  "format": "bamboo.wanxiang.manifest/3",
+  "id": "bamboo-wanxiang",
+  "name": "Bamboo_wanxiang",
+  "version": "0.3.0",
+  "generated": true,
+  "license": "CC-BY-4.0",
+  "upstream": {
+    "repository": "amzxyz/rime-wanxiang",
+    "release": "v18.4.3",
+    "release_commit": "a163bd276ce96b569d9b3b76402460dd68f6ae26",
+    "release_url": "https://github.com/amzxyz/rime-wanxiang/releases/tag/v18.4.3",
+    "license": "CC-BY-4.0"
+  },
+  "index": "bamboo/index.yaml",
+  "targets": [
+    {
+      "id": "wanxiang-base",
+      "kind": "base",
+      "title": "万象拼音 Base（完整方案）",
+      "default": "true"
+    },
+    {
+      "id": "wanxiang-pro",
+      "kind": "pro",
+      "title": "万象拼音 Pro（按辅助码生成）",
+      "default": "false"
+    }
+  ],
+  "auxiliary": [
+    "wx",
+    "moqi",
+    "flypy",
+    "zrm",
+    "tiger",
+    "wubi",
+    "hanxin",
+    "shouyou",
+    "shyplus"
+  ],
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 197,
+      "sha256": "467e76b5b7feadb7f71c4cdf436c08a3cdd2695c948c8b8aab5cb96510bfa0f0"
+    },
+    {
+      "path": ".gitignore",
+      "size": 108,
+      "sha256": "945180e14df07871fff376ea41bf63cf2e96feae24dcba44cba7a6f08517d87e"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_flypy.txt",
+      "size": 578767,
+      "sha256": "86e636cf4b7507270d9296689c209bd26c98c02c80720594d44a86a5ce443cdc"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_hanxin.txt",
+      "size": 117693,
+      "sha256": "955c245cd5e77b0be9c6fb6da754c02201feb046b6a6cac0bbbbd1894c84ea23"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_moqi.txt",
+      "size": 673900,
+      "sha256": "70ccb744d4357517f3801255a272ef0515567fe3c91831da6feb01ab842155f4"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_shouyou.txt",
+      "size": 292498,
+      "sha256": "3685cf788ac1d58c33246acb021937c4f02e4657e8689b5e01328867f14b3207"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_shyplus.txt",
+      "size": 104947,
+      "sha256": "cea03c7986a686a3763d8682c2d6c2d26bdd892d2f2adeb0eaa9b07d2f26fb2f"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_tiger.txt",
+      "size": 619853,
+      "sha256": "ac51a99c3b81174ddc0767243196c769b9cfd52474cd2fe6accc7415188714db"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_wubi.txt",
+      "size": 699643,
+      "sha256": "5a6592a8c9e7e225793d346eccd60980eeccf4cc57a1764053a185e0edf13d04"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_wx.txt",
+      "size": 631567,
+      "sha256": "3044be18d50cd1e631fa5da064a6e534281d361b59954f323efa741aecc45760"
+    },
+    {
+      "path": "bamboo/chaifen/chaifen_zrm.txt",
+      "size": 693395,
+      "sha256": "939594c5f57708039764ac12e8aa666e61fc97f4875715d7931e2bdf9a0febc4"
+    },
+    {
+      "path": "bamboo/codes/flypy.yaml",
+      "size": 575322,
+      "sha256": "c3486e3a2e479ea76373619b7425a3bd0d484da41b77b4c90119a7c3a00575ea"
+    },
+    {
+      "path": "bamboo/codes/hanxin.yaml",
+      "size": 100453,
+      "sha256": "98bb83bfc557ce87024e012cefa26c4f5421bf9bd173809af4dcea931fa6d4ed"
+    },
+    {
+      "path": "bamboo/codes/moqi.yaml",
+      "size": 573251,
+      "sha256": "eb934a55c4e1656dec4271153f75a098add113e774f20ba9cbfd2e765d32c82a"
+    },
+    {
+      "path": "bamboo/codes/shouyou.yaml",
+      "size": 251018,
+      "sha256": "071e39e6ccb038a07b8d9ae357c0e970ce010fbec0d95fc5d503e50be99b96c6"
+    },
+    {
+      "path": "bamboo/codes/shyplus.yaml",
+      "size": 97189,
+      "sha256": "1808c0baecf34d849f74d804332ef97a5780ef28073a8113f0e5233fc4a1cc33"
+    },
+    {
+      "path": "bamboo/codes/tiger.yaml",
+      "size": 534815,
+      "sha256": "215058413e8710937ab49ff7aa1b8ee296e66f0c861a564cbd78255d8602968a"
+    },
+    {
+      "path": "bamboo/codes/wubi.yaml",
+      "size": 501900,
+      "sha256": "5c5cb7fc10f02f35eabad830a5150a4fe88ea4b389e548d799a875b61813ef71"
+    },
+    {
+      "path": "bamboo/codes/wx.yaml",
+      "size": 573933,
+      "sha256": "1092958aeb11ebaa3583455a3c7cfdf06d0a34e5c0a5bde3e355e0ca7ca05609"
+    },
+    {
+      "path": "bamboo/codes/zrm.yaml",
+      "size": 610393,
+      "sha256": "710446b02e5eb888b5177fa46ce983f0d258c0ff58512c742c1c9ddfba968ccb"
+    },
+    {
+      "path": "bamboo/index.yaml",
+      "size": 6538,
+      "sha256": "6432424a794670312f016c85ac667b15de58edc3614c40802cc8c8682266cdc4"
+    },
+    {
+      "path": "bamboo/variants/wanxiang-pro/custom/wanxiang_pro.custom.yaml",
+      "size": 2008,
+      "sha256": "4b0bda2e90d3f6ce57d1964ea6b96edbb8c5966fb45c28b8c9733072bf09af9d"
+    },
+    {
+      "path": "bamboo/variants/wanxiang-pro/default.yaml",
+      "size": 6447,
+      "sha256": "05b5d59359889073bcc58f55f16793959c114209b386c6cb28514aea0cb4d952"
+    },
+    {
+      "path": "bamboo/variants/wanxiang-pro/wanxiang_pro.dict.yaml",
+      "size": 1448,
+      "sha256": "8488e3d22bde72da07e4ba9a3d0bac05027391d5d93422e9ff6a5d47f7c06abf"
+    },
+    {
+      "path": "bamboo/variants/wanxiang-pro/wanxiang_pro.schema.yaml",
+      "size": 38853,
+      "sha256": "2ece3ece244e374281a1fa6daf3298694108b42a35b07dc72dd72dd6865f5030"
+    },
+    {
+      "path": "custom/wanxiang.custom.yaml",
+      "size": 2201,
+      "sha256": "a4e074f55b7a6ea072083e730dc8292878c0b2bfc93ad3fb7a10b6420797f179"
+    },
+    {
+      "path": "custom/wanxiang_abbrev.custom.yaml",
+      "size": 275,
+      "sha256": "1d89d723ce866385660c83545076a6794f5d8db4db0a03526e9b00a76182821d"
+    },
+    {
+      "path": "custom/wanxiang_mixedcode.custom.yaml",
+      "size": 370,
+      "sha256": "70734a296bbe0ba87a46a2db9bb4006782f1a198a2efe50d18f0f09d83af2606"
+    },
+    {
+      "path": "custom/wanxiang_phrase.custom.yaml",
+      "size": 275,
+      "sha256": "1d89d723ce866385660c83545076a6794f5d8db4db0a03526e9b00a76182821d"
+    },
+    {
+      "path": "custom/wanxiang_reverse.custom.yaml",
+      "size": 599,
+      "sha256": "a2059125e32dab17ebe6876cfaa74aec07c380faeddaa5d898e44dd802a8fae9"
+    },
+    {
+      "path": "custom/万象键位映射.jpg",
+      "size": 1086001,
+      "sha256": "ce5e66182e289c5b0466982963f1d683121cb4bdfe01ba49561bfca477a96e57"
+    },
+    {
+      "path": "custom/赞赏.jpg",
+      "size": 106513,
+      "sha256": "069e8d456b28bcbd59bd6f7b6b73b6f77d0c34f078adad611fe78b9b81365bd1"
+    },
+    {
+      "path": "custom_phrase.dict.yaml",
+      "size": 1492,
+      "sha256": "d5875684e409327a3082153a933f6c068dae74d285a4607ba309d557b58bd9d2"
+    },
+    {
+      "path": "custom_phrase.txt",
+      "size": 7,
+      "sha256": "5631f1061696c221321c9b64378e172a84fa731673d5a86fa346ef41d2447d89"
+    },
+    {
+      "path": "default.yaml",
+      "size": 6443,
+      "sha256": "eb44cd7c497c91686285e0cdc2388f75cab659449c532667d5660754c9a81617"
+    },
+    {
+      "path": "dicts/abbrev.dict.yaml",
+      "size": 558081,
+      "sha256": "f393b0f89cbe9bcbc3501cf1edfd313712c82f8f008b334004adf41ad62ffb8a"
+    },
+    {
+      "path": "dicts/cuoyin.dict.yaml",
+      "size": 8189,
+      "sha256": "cdf3acd5626cf67a0fb255b1017a85064e0c395f08a778a76cc0b3087df7babb"
+    },
+    {
+      "path": "dicts/diming.dict.yaml",
+      "size": 3308603,
+      "sha256": "cebdd0e396dcf8d76ef28a9f87be1df47c27e315e11b017af7ee814055a3b1dd"
+    },
+    {
+      "path": "dicts/duoyin.dict.yaml",
+      "size": 129188,
+      "sha256": "84f377f0ccc1a02b7853e9bbd03aa5f1a207260dc591d1ee74be1662c0720e20"
+    },
+    {
+      "path": "dicts/en.dict.yaml",
+      "size": 1568914,
+      "sha256": "3caf6a21c09c3b92a5167223a6a09f10b7fee0e32ffdb62415bbc0a946dcf551"
+    },
+    {
+      "path": "dicts/jichu.dict.yaml",
+      "size": 51871804,
+      "sha256": "f6545706f2a108b40bafaaa26153985667794643d2654a00f68147c4c8177dcb"
+    },
+    {
+      "path": "dicts/mingren.dict.yaml",
+      "size": 671794,
+      "sha256": "a0b986fe792a0b4224aa07a941d801d18cc1ec25daa63782848ae5b21c8dacbb"
+    },
+    {
+      "path": "dicts/mixed.dict.yaml",
+      "size": 35708,
+      "sha256": "7985fcbb897da478c0a5836be464a0ec411bc5181ef6858df0876016de6e69cd"
+    },
+    {
+      "path": "dicts/t9_abbrev.dict.yaml",
+      "size": 514668,
+      "sha256": "ec1cab1527718a4c90c6d893ae0e68ee874636f7226aa60f4b44cbe3dbe2b35b"
+    },
+    {
+      "path": "dicts/yiren.dict.yaml",
+      "size": 424178,
+      "sha256": "69b28543fe08526f1ddb6b2a0bfc5a4fb24cf1540748acfe357bb74b3df3ab17"
+    },
+    {
+      "path": "dicts/zi.dict.yaml",
+      "size": 616595,
+      "sha256": "72d19be950e11a71688b1991534f35ddc9a56fcbf6692baa7524cdf8be478777"
+    },
+    {
+      "path": "LICENSE",
+      "size": 18656,
+      "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94"
+    },
+    {
+      "path": "lua/data/chaifen.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lua/data/charset.reverse.bin",
+      "size": 565032,
+      "sha256": "dbf8049c1f2f616a0a2ebd7b439cc94ea188805fd2c4b8dba2c4cabdf55de9e8"
+    },
+    {
+      "path": "lua/data/codex_emoji.txt",
+      "size": 21773,
+      "sha256": "2229432a9f74e32ab5a08255cb3dd311f7749c7414c4d7c9f70e63c07a414681"
+    },
+    {
+      "path": "lua/data/codex_sym.txt",
+      "size": 19431,
+      "sha256": "859ea5a9f63f24d336d4fd7cd73d621584aa549ea724ce65dbbc494e0d331f4c"
+    },
+    {
+      "path": "lua/data/en_abbrev.txt",
+      "size": 2476,
+      "sha256": "418f3e6faa65928e5f0684269492d839c2ca4116e98ecd16cf1ac390f58be689"
+    },
+    {
+      "path": "lua/data/english_chinese.txt",
+      "size": 1308578,
+      "sha256": "7690f55fb0af2a21cda456ac3f0524d7a399135f3b48caf79077d3dbadabc0e1"
+    },
+    {
+      "path": "lua/data/others.txt",
+      "size": 30661,
+      "sha256": "a8a39a2b9148f51a7a60b550a3e824c0447bb4c2de776c75e99b8c4aeda50bc6"
+    },
+    {
+      "path": "lua/data/predict.userdb.txt",
+      "size": 465,
+      "sha256": "31a1a47e3822f7089928d8215e74f040c61a0e7f695dc4c4cf06bc8b51031021"
+    },
+    {
+      "path": "lua/data/sentence.txt",
+      "size": 313,
+      "sha256": "a77ae7bc6249ef8efb32d90e8268f60e9bffc595f04997b36794459179d20c60"
+    },
+    {
+      "path": "lua/data/tips_show.txt",
+      "size": 192533,
+      "sha256": "1b17991519a21019e9520a48d19382b01898dc15312fb7ca79e2828b573d1023"
+    },
+    {
+      "path": "lua/wanxiang/auto_phrase.lua",
+      "size": 10119,
+      "sha256": "cf2418e3dfbe1204ad90bae75ece9ab0209778038347ee63641bc7ff307d1253"
+    },
+    {
+      "path": "lua/wanxiang/bit.lua",
+      "size": 3505,
+      "sha256": "7dedb1ed31a31c2c254fcf26a23e77fc428ebeaa091336f2545cb5d5fc4f03ca"
+    },
+    {
+      "path": "lua/wanxiang/charset_filter.lua",
+      "size": 16188,
+      "sha256": "9cd27966ddd04f06f70c39db3aa212f1686995696898abb2855bed7a7b797524"
+    },
+    {
+      "path": "lua/wanxiang/custom_phrase.lua",
+      "size": 7237,
+      "sha256": "20ea9ec222adf3a3d7d75620b86bf86edacf8ef13c2bce784be05578b54e5e5b"
+    },
+    {
+      "path": "lua/wanxiang/force_upper_aux.lua",
+      "size": 8319,
+      "sha256": "489ed027c7b2fe7f6176d7c87c854adc19228609352f44a4693d8348fd5ab8f4"
+    },
+    {
+      "path": "lua/wanxiang/input_statistics.lua",
+      "size": 32825,
+      "sha256": "0170832f73c2a0a7a0454947e6d93aa181285059c04ebfb3dd93cd6014f426e3"
+    },
+    {
+      "path": "lua/wanxiang/key_binder.lua",
+      "size": 8124,
+      "sha256": "ade50151277e3a13e33bdddd10e9f62cba7cfda4f6490ff8309fcb8aeb710c46"
+    },
+    {
+      "path": "lua/wanxiang/librime.lua",
+      "size": 28216,
+      "sha256": "53415e56d69cbe86928199a0b7d7fef7742b90a854b22337bef209ab7b990b3c"
+    },
+    {
+      "path": "lua/wanxiang/number_conversion.lua",
+      "size": 15659,
+      "sha256": "5f9b4bf648954a4893a05bf94ca5e3fcec441c9c3e111423a61755256c38fe43"
+    },
+    {
+      "path": "lua/wanxiang/partial_commit.lua",
+      "size": 7714,
+      "sha256": "5250efa95a0eb22f5b56e2a10b89b9061bcde9a7e4372ab8ff58aac4b8b113d6"
+    },
+    {
+      "path": "lua/wanxiang/random_tools.lua",
+      "size": 14366,
+      "sha256": "20f0106c72e2f79d1630ef16780148b37b7453944263f15e2cee5269c2a5e53e"
+    },
+    {
+      "path": "lua/wanxiang/set_input_types.lua",
+      "size": 7991,
+      "sha256": "2898c5fdc4c36739cf02e2eaadb19f6c1b6bfc0d211f4e3ac84c09fd92b5c282"
+    },
+    {
+      "path": "lua/wanxiang/shijian.lua",
+      "size": 129817,
+      "sha256": "2bae335a126c37b59b57f1232f4acb68a926d281430fa96b0c062ba6271a998a"
+    },
+    {
+      "path": "lua/wanxiang/super_calculator.lua",
+      "size": 120992,
+      "sha256": "4025229962f5e4ebe27c3616e897b0a16c521c083d3ffe14f27ea610d995335a"
+    },
+    {
+      "path": "lua/wanxiang/super_comment_preedit.lua",
+      "size": 22582,
+      "sha256": "60c324642213858813e16fdde08a619d9c1292433b180728fcb8dd3a763dbea5"
+    },
+    {
+      "path": "lua/wanxiang/super_english.lua",
+      "size": 26482,
+      "sha256": "a7fcc8188961e80b17cf704969459f70dfd8bcf3ddb61a8482101d25da3fe4c4"
+    },
+    {
+      "path": "lua/wanxiang/super_filter.lua",
+      "size": 29618,
+      "sha256": "171c3af71e476591cbaeb193e3f5a2e62f0ef57fb1a7ac8326411474a2e5d491"
+    },
+    {
+      "path": "lua/wanxiang/super_lookup.lua",
+      "size": 59690,
+      "sha256": "dcb07cd6fedfff4ce5db8e205955844ba8c05f70213e7995a0665830c4bd2108"
+    },
+    {
+      "path": "lua/wanxiang/super_processor.lua",
+      "size": 32106,
+      "sha256": "c8e80110f4070540250d90ffecc620a6c59888c55edb5dba62c2f6272da422d9"
+    },
+    {
+      "path": "lua/wanxiang/super_replacer.lua",
+      "size": 59546,
+      "sha256": "2432262c6a9d1822ee6055ddbd02e2db62a0e37546d366ddc6f4e8757e947d9f"
+    },
+    {
+      "path": "lua/wanxiang/super_sequence.lua",
+      "size": 25346,
+      "sha256": "ce196944cb23a1476847664db917f52339e9b34e679460bdc75052d379814aee"
+    },
+    {
+      "path": "lua/wanxiang/super_symbols.lua",
+      "size": 24349,
+      "sha256": "f590221508c163146920d0f3efbfcae1962900cebd0ed65a8aa966fc1f953d97"
+    },
+    {
+      "path": "lua/wanxiang/super_tips.lua",
+      "size": 9177,
+      "sha256": "f7c1f3d283f1c66d4ea428c885e329ca434f0d0a3d4076d7b51a3519d3a3be4b"
+    },
+    {
+      "path": "lua/wanxiang/unicode_conversion.lua",
+      "size": 17764,
+      "sha256": "7a558deea20a7cf171d905571a90cad61aec625ea022308e34bf0154cf1e4e13"
+    },
+    {
+      "path": "lua/wanxiang/user_predict.lua",
+      "size": 30537,
+      "sha256": "159998b800936ead92e86e78e14acb315aded58493ff914f8f8aaf1910f29d5f"
+    },
+    {
+      "path": "lua/wanxiang/userdb.lua",
+      "size": 2916,
+      "sha256": "5595cf0ef9f728fd7aad5ff229192790824ed17aff5fcdc765037a8aa7c4ce1e"
+    },
+    {
+      "path": "lua/wanxiang/version_display.lua",
+      "size": 952,
+      "sha256": "8d0c83f7f4e361f3b9b1eb8c2c6181fdba1a8d8de1f472801092f29348c47e18"
+    },
+    {
+      "path": "lua/wanxiang/wanxiang.lua",
+      "size": 17697,
+      "sha256": "1e1d4278bdb96d5311b749d0d2b0fe5014a5719d2ca0fac7287fda6648ea3a42"
+    },
+    {
+      "path": "NOTICE.md",
+      "size": 6365,
+      "sha256": "23eb10afafa53f36eba77537f64e661dc053027f652a44973682c0fff160afff"
+    },
+    {
+      "path": "opencc/wanxiang/Custom_Emoji.txt",
+      "size": 22,
+      "sha256": "20303c3efed9a4e293471880f29e98b152545f385f440b4e8a58481683e592d2"
+    },
+    {
+      "path": "opencc/wanxiang/Custom_STPhrases.txt",
+      "size": 19,
+      "sha256": "4150010248e76c4eb6e3a0ad7fe4d3aa70fb5f39f04ee32d27f22dfbc0651116"
+    },
+    {
+      "path": "opencc/wanxiang/emoji.ocd2",
+      "size": 147511,
+      "sha256": "c0a1f97912e963f71badff320de632beb48043a8582c9c3d4db6ebd474d107a3"
+    },
+    {
+      "path": "opencc/wanxiang/emoji.txt",
+      "size": 136555,
+      "sha256": "5acd5e50c9ae18c970bac6313448cca8fd26dbdf288aebdf3101c06c27ec8353"
+    },
+    {
+      "path": "opencc/wanxiang/HKVariants.ocd2",
+      "size": 4901,
+      "sha256": "b43664a2b3280dc4a19bf5f1781152c8348ca66fa79c32262410d7408e49a453"
+    },
+    {
+      "path": "opencc/wanxiang/HKVariants.txt",
+      "size": 540,
+      "sha256": "7c0e4c9b3d43d0e13ff47d79869c85cde6353d45518fd8bfe8e5a70c2d746d52"
+    },
+    {
+      "path": "opencc/wanxiang/STCharacters.ocd2",
+      "size": 45302,
+      "sha256": "bf3207251f5d233cc23f3eaedd11510eba5b81bfdc0b44708ffaf260b05ad903"
+    },
+    {
+      "path": "opencc/wanxiang/STCharacters.txt",
+      "size": 34344,
+      "sha256": "925a5f175dac1a56f1a122bdc2a3e08a7251957912c4fb0fdd361a750a5bf2df"
+    },
+    {
+      "path": "opencc/wanxiang/STPhrases.ocd2",
+      "size": 926068,
+      "sha256": "fcf5a95357ea388813965380163f7b743e8cd03e0e752ee80147c5e940033500"
+    },
+    {
+      "path": "opencc/wanxiang/STPhrases.txt",
+      "size": 1005294,
+      "sha256": "5c8f60e255e3bb947e903d68ec9ecdfdccd025e45b28955bbc6cfac8f2e977c0"
+    },
+    {
+      "path": "opencc/wanxiang/TWVariants.ocd2",
+      "size": 4603,
+      "sha256": "d721792136fa56d692db3b4b13ad5436f8b5691be6dd998a7ff92d420791669d"
+    },
+    {
+      "path": "opencc/wanxiang/TWVariants.txt",
+      "size": 320,
+      "sha256": "df4ed9f57ac5c7b7c72c678dac2abad2962dfb037037a7bae1c296d1f23ea5e6"
+    },
+    {
+      "path": "opencc/wanxiang_emoji.json",
+      "size": 630,
+      "sha256": "bdf1c63ce13d047530eee88fbd5d86631868ef70438ae23e1c9813133a9adba9"
+    },
+    {
+      "path": "opencc/wanxiang_s2hk.json",
+      "size": 905,
+      "sha256": "c5680fcf528f43d90c6e71dc91e0aa6454e04e73a131c40403c75a3c92a62847"
+    },
+    {
+      "path": "opencc/wanxiang_s2t.json",
+      "size": 784,
+      "sha256": "5a731d0bb71a0da6536b5e9b940add183bd9233f9a0b926274e1375ad6cd409b"
+    },
+    {
+      "path": "opencc/wanxiang_s2tw.json",
+      "size": 906,
+      "sha256": "516cc76f28daa2f65a00c9f0f3f08b00eaa2e60056db9faed5d9aab07a94c48f"
+    },
+    {
+      "path": "README.md",
+      "size": 7856,
+      "sha256": "4372bf9927c3444e94ace50886dd9ad3db7d187339a4e597ea816100b32b0925"
+    },
+    {
+      "path": "version.txt",
+      "size": 7,
+      "sha256": "07ca0fc29a260b15608081cd5fc9e0563d014b10bb5aa7d40bebe91cc9c41634"
+    },
+    {
+      "path": "wanxiang.dict.yaml",
+      "size": 1388,
+      "sha256": "1a006638206176d444cbcfc80baafbe880d30ccc963b6d174aa93d7d624d7d82"
+    },
+    {
+      "path": "wanxiang.schema.yaml",
+      "size": 37428,
+      "sha256": "a14fc9e69dba99ffe062f6e1473516e99e82d0d574a57cf7284a16843b2c8dc3"
+    },
+    {
+      "path": "wanxiang_abbrev.dict.yaml",
+      "size": 233,
+      "sha256": "b22ddbaba46468f4011ab7ccc93d909155b9d7495ca267bf6c254c97eecd47e2"
+    },
+    {
+      "path": "wanxiang_abbrev.schema.yaml",
+      "size": 699,
+      "sha256": "5a3ee7fee063b50c7d304502223de72e837737b8dfdf786b16cdef5b69ce391a"
+    },
+    {
+      "path": "wanxiang_abbrev_t9.dict.yaml",
+      "size": 239,
+      "sha256": "7b0335e92e836f519bdb57e76b9c223ee84599ae808ae2601da9329153ed8fd0"
+    },
+    {
+      "path": "wanxiang_abbrev_t9.schema.yaml",
+      "size": 711,
+      "sha256": "d54a04d1cfb8cf6170f2767a1cea1cc6b660729669682fdbaf10f207ce4321b0"
+    },
+    {
+      "path": "wanxiang_algebra.yaml",
+      "size": 130561,
+      "sha256": "462d51e7bec2685c44fe8afd0b165c57466cfdb9312eeaa2efe1ab1d11ef1708"
+    },
+    {
+      "path": "wanxiang_bamboo.dict.yaml",
+      "size": 1685,
+      "sha256": "9c7ad6136eb1e6695c19143386b4c0952a4aa6ea3784defd03784fa5b610a894"
+    },
+    {
+      "path": "wanxiang_english.dict.yaml",
+      "size": 179,
+      "sha256": "d6ef2c2041d67c3a5f8f571a7317891bf92117a7e46df41ecf3174fff0378f0c"
+    },
+    {
+      "path": "wanxiang_english.schema.yaml",
+      "size": 5569,
+      "sha256": "3e50f3a9b67947c3345dabdd9657c5db0f2358a54e4a0ccb33f536969a1cf39d"
+    },
+    {
+      "path": "wanxiang_mixedcode.dict.yaml",
+      "size": 309,
+      "sha256": "d212d0dbe08bc204f1bf8776f198f218be84e2730fb3f0bcad11b9c99c2c441d"
+    },
+    {
+      "path": "wanxiang_mixedcode.schema.yaml",
+      "size": 1008,
+      "sha256": "a81c536dcd449f6bad12b51f6e756067cd12593c3591625a07d4786f015d126b"
+    },
+    {
+      "path": "wanxiang_phrase.schema.yaml",
+      "size": 780,
+      "sha256": "2f7ec78b562bd32decfdf016349a50311da26e24d91fad128593567086e90b17"
+    },
+    {
+      "path": "wanxiang_phrase_t9.schema.yaml",
+      "size": 785,
+      "sha256": "cf22e457aedd4a3de1b65d84f559bbe20a414d881da456d947d0d8a18f4f8848"
+    },
+    {
+      "path": "wanxiang_reverse.dict.yaml",
+      "size": 6726071,
+      "sha256": "4b73c2bcf4dda3fbd89a44c652861c31a19b8a26a53765882b68a9f6fdadee10"
+    },
+    {
+      "path": "wanxiang_reverse.schema.yaml",
+      "size": 829,
+      "sha256": "8740fe447c34f04ecfa2b21b8c00165b667011e9afcce1edf4479f3a5e867521"
+    },
+    {
+      "path": "wanxiang_symbols.yaml",
+      "size": 98894,
+      "sha256": "8cd64dd226ccdddc0771085ad4d072c19713529ec02c9f4c00d97e6fd6e4c8df"
+    },
+    {
+      "path": "wanxiang_t9.schema.yaml",
+      "size": 20845,
+      "sha256": "ea2e5ed15d3e140a7f1fb6430f16134fdc1bf8fc75ca3a4e00efcf6bd0dedf28"
+    },
+    {
+      "path": "wanxiang_t9i.schema.yaml",
+      "size": 21030,
+      "sha256": "fba51f13cde2cccb91330af1adc1bda569f71f01e3c57542ab3a419b0b940af6"
+    },
+    {
+      "path": "weasel.yaml",
+      "size": 28382,
+      "sha256": "6b75cc18ddddf0e3a0c4737323f30c678e51adf4d86d210d914906a5c3b65ebc"
+    }
+  ]
+}

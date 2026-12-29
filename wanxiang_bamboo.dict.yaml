@@ -1,0 +1,32 @@
+# Rime dictionary
+# encoding: utf-8
+#
+# BambooIME 增量词库（BambooIME 自有扩展，不属于上游万象词库）。
+#
+# 用途：
+#   在只有一套上游万象方案数据的前提下，保存 BambooIME 后续新增/调整的词条。
+#   本文件随 main 发布，并由 wanxiang.dict.yaml 与 wanxiang_pro.dict.yaml 导入，
+#   因此 Base、T9/T9i（使用 wanxiang 词库）以及 Pro 都能读到这些词条。
+#
+# 维护规则：
+#   * 唯一手工维护位置是 source 分支的 sources/bamboo/wanxiang_bamboo.dict.yaml；
+#     main 中的同名文件是生成物，不要直接修改。
+#   * 词条格式：词<TAB>带调或不带调拼音<TAB>权重（权重可省略），UTF-8。
+#     例（仅示意，实际加入时取消注释并确认拼音与词频）：
+#       竹韵	zhú yùn	100
+#       竹韵	zhu yun	100
+#   * 当前只支持纯拼音词条，不写 `;` 辅码列；需要为自造词提供辅码时另行设计。
+#     Pro 默认是自然码双拼布局（如 nihk → 你好）；下面的全拼示例不保证在 Pro 默认
+#     布局直接命中。若要在 Pro 使用增量词，先确认所选布局下的编码与方案拼写规则。
+#   * 本文件保持空词条也可以正常部署；不要在未确认来源/许可前导入第三方词库。
+#   * 增量词条达到一定规模后，应先在含新词条的完整词库发布之后，再考虑把词条
+#     分类合入上游角色词库（sources/upstream/base/dicts/ 下的 zi/jichu/cuoyin/
+#     duoyin/diming/mingren/yiren）；详见 docs/MAINTENANCE.md。
+#
+# Rime dictionary
+---
+name: wanxiang_bamboo
+version: "0.3.0"
+sort: by_weight
+use_preset_vocabulary: false
+...

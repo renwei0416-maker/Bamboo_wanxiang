@@ -1,0 +1,6 @@
+# 生成的构建产物，不进入 source 分支的版本控制。
+/dist/
+/build/
+__pycache__/
+*.pyc
+*.pyo
