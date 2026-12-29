@@ -1,0 +1,61 @@
+{
+  "format": "bamboo.wanxiang.extra-catalog/1",
+  "branch": "extra-dicts",
+  "repository_url": "https://github.com/amzxyz/rime-wanxiang-data",
+  "ref": "wanxiang",
+  "upstream_repository": "amzxyz/rime-wanxiang-data",
+  "upstream_commit": "eec6c4d597d86b2eddf7df744e94e83a42921a6d",
+  "synced_at": "2026-12-29T12:39:46Z",
+  "license": "CC-BY-4.0",
+  "dicts": [
+    {
+      "id": "shici",
+      "name": "shici",
+      "path": "dicts/shici.dict.yaml",
+      "size": 16425179,
+      "sha256": "f261b39fadf9a8889548bec72fc738d85ed7533b37940737ed90c34c50194a3b"
+    },
+    {
+      "id": "wuzhong",
+      "name": "wuzhong",
+      "path": "dicts/wuzhong.dict.yaml",
+      "size": 2422502,
+      "sha256": "95bbc33d25352552c2d7eb71d5ea77ca0b81cae473e55517969bfeeb2e36861d"
+    },
+    {
+      "id": "huaxue",
+      "name": "huaxue",
+      "path": "dicts/huaxue.dict.yaml",
+      "size": 1452906,
+      "sha256": "b52d7872b5a56af3518a88151facc71f9ebadf591bf2cd77262dd31829235675"
+    },
+    {
+      "id": "yaopin",
+      "name": "yaopin",
+      "path": "dicts/yaopin.dict.yaml",
+      "size": 898631,
+      "sha256": "0eeb3636b3fa59fc274d4a9713ce588511baabf215bff71c5fb096e90f9c59aa"
+    },
+    {
+      "id": "yixue",
+      "name": "yixue",
+      "path": "dicts/yixue.dict.yaml",
+      "size": 1108664,
+      "sha256": "beb4ecf14eee281594b989221e4c3b166a7f39fa3df8436283393cc692b4d037"
+    },
+    {
+      "id": "fangyan",
+      "name": "fangyan",
+      "path": "dicts/fangyan.dict.yaml",
+      "size": 8775,
+      "sha256": "2c7abc838556c622ccb7dc7f7fa62cacc3292982b5f116cf18f7d5a634f09a04"
+    },
+    {
+      "id": "taifeng",
+      "name": "taifeng",
+      "path": "dicts/taifeng.dict.yaml",
+      "size": 8381,
+      "sha256": "2d90ab6866a54207c1be91c6661cf3fc8355da3464815b46d74488e6e3b9b23b"
+    }
+  ]
+}
