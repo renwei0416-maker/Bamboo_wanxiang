@@ -1,0 +1,85 @@
+name: rebuild-bamboo
+
+# 当 source 分支的 BambooIME 增量词库源文件变化时，重建 main 并双推 GitHub/CNB，
+# 随后由 release-dicts 的 workflow_run 触发滚动 Release 更新第 19 项
+# wanxiang_bamboo.dict.yaml（不触发上游词典同步）。
+on:
+  push:
+    branches: [source]
+    paths:
+      - "sources/bamboo/wanxiang_bamboo.dict.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild-bamboo
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CNB_REPO: renwei.co/Bamboo_wanxiang
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+        with:
+          ref: source
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch main tip
+        run: |
+          git fetch origin "+refs/heads/main:refs/remotes/origin/main"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tools/tests -q
+
+      - name: Rebuild main and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/bamboo-rebuild-out/main"
+          rm -rf "$OUT"
+          python tools/build.py main --out "$OUT"
+          python tools/build.py verify --main "$OUT" --full
+          test -f "$OUT/wanxiang_bamboo.dict.yaml"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: Commit rebuilt main and push GitHub + CNB
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAIN_SHA=$(git rev-parse origin/main)
+          MAIN_WT="$RUNNER_TEMP/bamboo-rebuild-main-wt"
+          rm -rf "$MAIN_WT"
+          git worktree add --detach "$MAIN_WT" "$MAIN_SHA"
+          find "$MAIN_WT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$OUT/." "$MAIN_WT/"
+          git -C "$MAIN_WT" add -A
+          if ! git -C "$MAIN_WT" diff --cached --quiet; then
+            git -C "$MAIN_WT" commit -m "build: rebuild main from source (BambooIME 增量词库)"
+          fi
+          MAIN_SHA=$(git -C "$MAIN_WT" rev-parse HEAD)
+          SOURCE_SHA=$(git rev-parse HEAD)
+          echo "Rebuild source=$SOURCE_SHA main=$MAIN_SHA"
+          git push --atomic origin "$MAIN_SHA:refs/heads/main"
+          : "${CNB_TOKEN:?缺少 CNB_TOKEN secret，无法镜像 CNB}"
+          git push --atomic "https://cnb:${CNB_TOKEN}@cnb.cool/${CNB_REPO}.git" \
+            "$SOURCE_SHA:refs/heads/source" \
+            "$MAIN_SHA:refs/heads/main"
