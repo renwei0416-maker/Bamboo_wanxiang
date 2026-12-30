@@ -1001,6 +1001,9 @@ class ReleaseExtraTest(unittest.TestCase):
         # 因此它必须随 main 生成，而不是只留在 source。
         self.assertEqual(build.EXTRA_RELEASE_WORKFLOW_FILE, ".github/workflows/release-extra.yml")
         self.assertIn(build.EXTRA_RELEASE_WORKFLOW_FILE, build.REPOSITORY_FILES)
+        # runner 上下文不能用于 job 级 env；GitHub 在 dispatch 时会直接拒绝该 workflow。
+        self.assertIn("EXTRA_DIR: ${{ github.workspace }}/../bamboo-extra-dicts", text)
+        self.assertNotIn("runner.temp", text)
         self.assertIn('cron: "17 20 * * *"', text)
         self.assertIn("workflow_dispatch:", text)
         self.assertIn("contents: write", text)
