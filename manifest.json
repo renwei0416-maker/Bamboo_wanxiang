@@ -56,13 +56,13 @@
     },
     {
       "path": "NOTICE.md",
-      "size": 8030,
-      "sha256": "d81a35f59d9f257d9e0cd93607dafadc84c35d5faee2347916180a2515eaa09b"
+      "size": 8375,
+      "sha256": "0b14850dbf3cd14e5f504304d35b8d53288e04f86d12f7e8685ad54a97f55977"
     },
     {
       "path": "README.md",
-      "size": 9467,
-      "sha256": "ac4edd4907f88989c397c73eeebc89885f892bae16bb2a6033c32f7a6194a548"
+      "size": 9507,
+      "sha256": "ca600f6171f995e4f173cec3aaad5cfa89a467f004a251f5cb82283c02d2b381"
     },
     {
       "path": "bamboo/chaifen/chaifen_flypy.txt",
@@ -156,8 +156,8 @@
     },
     {
       "path": "bamboo/index.yaml",
-      "size": 6577,
-      "sha256": "09be0a7a9ce47b935d44f7fa50a847bce6d39b51ee4bd94d86f630160c26beb5"
+      "size": 6631,
+      "sha256": "b0dd753d869625471b1d39140902c5af26714083309e3034f1d2343e9bcf7357"
     },
     {
       "path": "bamboo/variants/wanxiang-pro/custom/wanxiang_pro.custom.yaml",
@@ -171,8 +171,8 @@
     },
     {
       "path": "bamboo/variants/wanxiang-pro/wanxiang_pro.dict.yaml",
-      "size": 1451,
-      "sha256": "2b9a6f5ea780eee588182e5b07807297a41694d1df00993a159f8273c6593fe5"
+      "size": 1455,
+      "sha256": "6c7184296588687d64f98339a350d87130a0da820fcc27a10236ef6fd13abefc"
     },
     {
       "path": "bamboo/variants/wanxiang-pro/wanxiang_pro.schema.yaml",
@@ -228,11 +228,6 @@
       "path": "default.yaml",
       "size": 6443,
       "sha256": "eb44cd7c497c91686285e0cdc2388f75cab659449c532667d5660754c9a81617"
-    },
-    {
-      "path": "dicts/BambooPopular.dict.yaml",
-      "size": 4701391,
-      "sha256": "55400e09a6adb4fade0caa3b01141f1ca2da9e93e68fc5f2efb94f509d3470cc"
     },
     {
       "path": "dicts/BambooUpdate.dict.yaml",

@@ -27,7 +27,6 @@ common_files:
   - "custom/万象键位映射.jpg"
   - "custom/赞赏.jpg"
   - "custom_phrase.dict.yaml"
-  - "dicts/BambooPopular.dict.yaml"
   - "dicts/BambooUpdate.dict.yaml"
   - "dicts/abbrev.dict.yaml"
   - "dicts/en.dict.yaml"
@@ -138,6 +137,8 @@ pro_generated_dicts:
     target: "dicts/yiren.pro.dict.yaml"
   - source: "dicts/zi.dict.yaml"
     target: "dicts/zi.pro.dict.yaml"
+  - source: "dicts/BambooUpdate.dict.yaml"
+    target: "dicts/BambooUpdate.pro.dict.yaml"
 auxiliary:
   - aux: "wx"
     name: "万象"
