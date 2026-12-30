@@ -22,7 +22,7 @@
 
 - 来源：<https://github.com/ASC8384/SogouPopularDict>，分支 `main`，数据文件 `data/luna_pinyin.sogoupopular.dict.yaml`；许可证为 **MIT**（以上游 `LICENSE` 原文为准）。
 - 加工：`tools/sync_sogou.py` 丢弃上游注释与文件头，原样保留每个保留词条的词面、拼音与顺序，按本仓库内置全拼词库（`jichu`、`diming`、`mingren`、`yiren`、`duoyin`、`cuoyin`）去重，并重写文件头。`version` 字段由 BambooIME 版本号渲染，不是上游词表版本。
-- 该文件不来自 `amzxyz/rime-wanxiang-data`，不适用上文的 CC BY 4.0 数据声明；它与 `main` 分支的 `dicts/BambooPopular.dict.yaml` 字节相同。来源时点与去重数量见 `main` 的 `upstream.lock.json.sogou_snapshot`。
+- 该文件不来自 `amzxyz/rime-wanxiang-data`，不适用上文的 CC BY 4.0 数据声明；它只在 `extra-dicts` 分支提供，`main` 分支与 zip 不包含该文件。来源时点与去重数量见 `main` 的 `upstream.lock.json.sogou_snapshot`。
 
 ## 分发提示
 
