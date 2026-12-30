@@ -2026,5 +2026,10 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertIn("cnb.cool/${CNB_REPO}.git", text)
         self.assertIn("${{ secrets.CNB_TOKEN }}", text)
         self.assertIn("refs/heads/main", text)
-        # 只重建 main 并镜像，不触发上游词典同步。
-        self.assertNotIn("sync_dicts.py", text)
+        self.assertIn("refs/heads/extra-dicts", text)
+        self.assertIn("python tools/sync_dicts.py refresh-extra --current", text)
+        self.assertIn("cp -a \"$EXTRA_OUT/.\" \"$EXTRA_WT/\"", text)
+        # 只重建 main 与 extra-dicts 并镜像，不触发上游词典同步。
+        self.assertNotIn("sync_dicts.py apply", text)
+        self.assertNotIn("sync_dicts.py fetch", text)
+        self.assertNotIn("sync-dicts.yml", text)

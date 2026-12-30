@@ -531,6 +531,109 @@ def write_extra_tree(out_dir: Path, snapshot: dict, cache: Path) -> dict:
     return catalog
 
 
+def refresh_extra_tree(out_dir: Path, current_dir: Path) -> dict:
+    """不访问上游：保留 extra-dicts 现有的七份可选词典，只按当前 source 刷新 BambooPopular 与 catalog。"""
+    out_dir = out_dir.resolve()
+    current_dir = current_dir.resolve()
+    catalog_path = current_dir / "catalog.json"
+    if not catalog_path.is_file():
+        raise SyncError("缺少 extra-dicts 的 catalog.json")
+    try:
+        old = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise SyncError(f"extra-dicts 的 catalog.json 不是合法 JSON: {exc}")
+    if not isinstance(old, dict) or old.get("format") != EXTRA_CATALOG_FORMAT:
+        raise SyncError("extra-dicts 的 catalog.json 格式不符")
+    items = old.get("dicts")
+    if not isinstance(items, list):
+        raise SyncError("extra-dicts 的 catalog.json 缺少 dicts 列表")
+    extras: List[dict] = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise SyncError("extra-dicts 的 catalog.json 含非对象条目")
+        dict_id = item.get("id")
+        if dict_id == "BambooPopular":
+            continue
+        if dict_id not in EXTRA_DICT_IDS:
+            raise SyncError(f"extra-dicts 的 catalog.json 含未审核的可选词典: {dict_id!r}")
+        extras.append(item)
+    if sorted(item["id"] for item in extras) != sorted(EXTRA_DICT_IDS):
+        raise SyncError("extra-dicts 的可选词典集合不完整")
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise SyncError("输出目录必须为空或不存在")
+    dict_dir = out_dir / "dicts"
+    dict_dir.mkdir(parents=True, exist_ok=True)
+    catalog_dicts: List[dict] = []
+    for item in extras:
+        dict_id = item["id"]
+        rel = f"dicts/{dict_id}.dict.yaml"
+        if item.get("path") != rel:
+            raise SyncError(f"extra-dicts catalog 的 {dict_id} 路径不符: {item.get('path')!r}")
+        src = current_dir / rel
+        if not src.is_file():
+            raise SyncError(f"缺少 extra-dicts 词典文件: {rel}")
+        data = src.read_bytes()
+        if len(data) != item.get("size") or _sha256(data) != item.get("sha256"):
+            raise SyncError(f"可选词典 {dict_id} 的字节与 catalog 不一致")
+        (dict_dir / f"{dict_id}.dict.yaml").write_bytes(data)
+        catalog_dicts.append(
+            {
+                "id": dict_id,
+                "name": item.get("name") or dict_id,
+                "path": rel,
+                "size": len(data),
+                "sha256": _sha256(data),
+            }
+        )
+    popular_path = build.BAMBOO / "BambooPopular.dict.yaml"
+    if not popular_path.is_file():
+        raise SyncError("缺少 sources/bamboo/BambooPopular.dict.yaml，无法刷新 extra-dicts")
+    popular_data = build.set_dict_version(
+        popular_path.read_bytes().decode("utf-8"), "BambooPopular.dict.yaml"
+    ).encode("utf-8")
+    (dict_dir / "BambooPopular.dict.yaml").write_bytes(popular_data)
+    catalog_dicts.append(
+        {
+            "id": "BambooPopular",
+            "name": "搜狗网络新词",
+            "path": "dicts/BambooPopular.dict.yaml",
+            "size": len(popular_data),
+            "sha256": _sha256(popular_data),
+        }
+    )
+    upstream_commit = old.get("upstream_commit")
+    synced_at = old.get("synced_at")
+    if not isinstance(upstream_commit, str) or not upstream_commit or not isinstance(synced_at, str) or not synced_at:
+        raise SyncError("extra-dicts 的 catalog.json 缺少上游提交或同步时间")
+    catalog = {
+        "format": EXTRA_CATALOG_FORMAT,
+        "branch": EXTRA_BRANCH,
+        "repository_url": UPSTREAM_URL,
+        "ref": UPSTREAM_REF,
+        "upstream_repository": UPSTREAM_REPOSITORY,
+        "upstream_commit": upstream_commit,
+        "synced_at": synced_at,
+        "license": "CC-BY-4.0",
+        "dicts": catalog_dicts,
+    }
+    _write_json(out_dir / "catalog.json", catalog)
+    templates = ROOT / "sources" / "templates"
+    readme = (templates / "README.extra.md").read_text(encoding="utf-8")
+    for key, value in (
+        ("{{EXTRA_COUNT}}", str(len(catalog_dicts))),
+        ("{{DICTS_SNAPSHOT_COMMIT}}", upstream_commit),
+        ("{{DICTS_SNAPSHOT_DATE}}", synced_at),
+    ):
+        readme = readme.replace(key, value)
+    if "{{" in readme or "}}" in readme:
+        raise SyncError("extra README 模板仍有未替换占位符")
+    (out_dir / "README.md").write_bytes(readme.encode("utf-8"))
+    shutil.copyfile(templates / "NOTICE.extra.md", out_dir / "NOTICE.md")
+    for name in ("LICENSE", ".gitattributes"):
+        shutil.copyfile(ROOT / name, out_dir / name)
+    return catalog
+
+
 def apply_cache(
     cache: Path,
     out_dir: Path,
@@ -683,6 +786,15 @@ def cmd_apply(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_refresh_extra(args: argparse.Namespace) -> int:
+    catalog = refresh_extra_tree(Path(args.out), Path(args.current))
+    print(
+        f"refresh-extra 通过：{len(catalog['dicts'])} 项（七份可选词典 + BambooPopular）；"
+        f"输出 {Path(args.out).resolve()}"
+    )
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Bamboo_wanxiang 万象词典数据同步")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -695,6 +807,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     apply.add_argument("--allow-dirty", action="store_true", help="跳过 source 词典/锁文件的干净检查")
     apply.add_argument("--sogou-cache", help="已校验的 SogouPopularDict 缓存目录；给出时一并更新 BambooPopular")
     apply.set_defaults(func=cmd_apply)
+    refresh = sub.add_parser("refresh-extra", help="不访问上游，按当前 source 刷新 extra-dicts 的 BambooPopular 与 catalog")
+    refresh.add_argument("--current", required=True, help="当前 extra-dicts 分支导出目录")
+    refresh.add_argument("--out", required=True, help="输出目录；必须为空或不存在")
+    refresh.set_defaults(func=cmd_refresh_extra)
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))

@@ -130,6 +130,46 @@ class SyncTests(unittest.TestCase):
             self.assertTrue((out / "NOTICE.md").is_file())
             self.assertEqual((out / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
 
+    def test_refresh_extra_tree_keeps_extras_and_refreshes_popular(self):
+        blobs, names = valid_blobs()
+        snapshot = sync_dicts.make_snapshot(blobs, names, COMMIT, SYNCED_AT)
+        with tempfile.TemporaryDirectory(prefix="bamboo-sync-test-") as td:
+            td_path = Path(td)
+            cache = td_path / "cache"
+            sync_dicts.write_cache(cache, snapshot, blobs)
+            current = td_path / "current"
+            original = sync_dicts.write_extra_tree(current, snapshot, cache)
+            # 旧 extra-dicts 只有七份可选词典；refresh 按当前 source 补上 BambooPopular 与 catalog 第 8 项。
+            old = json.loads(json.dumps(original))
+            old["dicts"] = [item for item in old["dicts"] if item["id"] != "BambooPopular"]
+            (current / "catalog.json").write_text(
+                json.dumps(old, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            (current / "dicts" / "BambooPopular.dict.yaml").unlink()
+            out = td_path / "out"
+            catalog = sync_dicts.refresh_extra_tree(out, current)
+            self.assertEqual(
+                [item["id"] for item in catalog["dicts"]],
+                list(sync_dicts.EXTRA_DICT_IDS) + ["BambooPopular"],
+            )
+            self.assertEqual(catalog["upstream_commit"], COMMIT)
+            self.assertEqual(catalog["synced_at"], SYNCED_AT)
+            expected_popular = build.set_dict_version(
+                (build.BAMBOO / "BambooPopular.dict.yaml").read_text(encoding="utf-8"),
+                "BambooPopular.dict.yaml",
+            ).encode("utf-8")
+            for item in catalog["dicts"]:
+                data = (out / "dicts" / f"{item['id']}.dict.yaml").read_bytes()
+                self.assertEqual(sync_dicts._sha256(data), item["sha256"])
+                if item["id"] == "BambooPopular":
+                    self.assertEqual(data, expected_popular)
+                else:
+                    self.assertEqual(data, blobs[item["id"]])
+            self.assertEqual(json.loads((out / "catalog.json").read_text(encoding="utf-8")), catalog)
+            self.assertNotIn("{{", (out / "README.md").read_text(encoding="utf-8"))
+            with self.assertRaisesRegex(sync_dicts.SyncError, "输出目录"):
+                sync_dicts.refresh_extra_tree(out, current)
+
     def test_workflow_publishes_all_branches_to_github_and_cnb(self):
         text = (ROOT / ".github" / "workflows" / "sync-dicts.yml").read_text(encoding="utf-8")
         self.assertIn('cron: "43 19 * * *"', text)

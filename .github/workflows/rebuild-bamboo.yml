@@ -1,8 +1,8 @@
 name: rebuild-bamboo
 
 # 当 source 分支的 BambooIME 词库源文件（BambooUpdate 增量词库 / BambooPopular 网络新词）
-# 变化时，重建 main 并双推 GitHub/CNB，随后由 release-dicts 的 workflow_run 触发滚动
-# Release 更新这两份资产（不触发上游词典同步）。
+# 变化时，重建 main 及 extra-dicts（只刷新 BambooPopular 与 catalog，不触发上游词典同步）
+# 并双推 GitHub/CNB，随后由 release-dicts 的 workflow_run 触发滚动 Release 更新。
 on:
   push:
     branches: [source]
@@ -45,6 +45,7 @@ jobs:
       - name: Fetch main tip
         run: |
           git fetch origin "+refs/heads/main:refs/remotes/origin/main"
+          git fetch origin "+refs/heads/extra-dicts:refs/remotes/origin/extra-dicts"
 
       - name: Run unit tests
         run: python -m unittest discover -s tools/tests -q
@@ -59,7 +60,16 @@ jobs:
           python tools/build.py verify --main "$OUT" --full
           test -f "$OUT/dicts/BambooUpdate.dict.yaml"
           test -f "$OUT/dicts/BambooPopular.dict.yaml"
+          EXTRA_CURRENT="$RUNNER_TEMP/bamboo-rebuild-extra-current"
+          EXTRA_OUT="$RUNNER_TEMP/bamboo-rebuild-out/extra"
+          rm -rf "$EXTRA_CURRENT" "$EXTRA_OUT"
+          mkdir -p "$EXTRA_CURRENT"
+          git archive origin/extra-dicts | tar -x -C "$EXTRA_CURRENT"
+          python tools/sync_dicts.py refresh-extra --current "$EXTRA_CURRENT" --out "$EXTRA_OUT"
+          test -f "$EXTRA_OUT/dicts/BambooPopular.dict.yaml"
+          test -f "$EXTRA_OUT/catalog.json"
           echo "OUT=$OUT" >> "$GITHUB_ENV"
+          echo "EXTRA_OUT=$EXTRA_OUT" >> "$GITHUB_ENV"
 
       - name: Commit rebuilt main and push GitHub + CNB
         env:
@@ -78,10 +88,24 @@ jobs:
             git -C "$MAIN_WT" commit -m "build: rebuild main from source (BambooIME 词库)"
           fi
           MAIN_SHA=$(git -C "$MAIN_WT" rev-parse HEAD)
+          EXTRA_SHA=$(git rev-parse origin/extra-dicts)
+          EXTRA_WT="$RUNNER_TEMP/bamboo-rebuild-extra-wt"
+          rm -rf "$EXTRA_WT"
+          git worktree add --detach "$EXTRA_WT" "$EXTRA_SHA"
+          find "$EXTRA_WT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$EXTRA_OUT/." "$EXTRA_WT/"
+          git -C "$EXTRA_WT" add -A
+          if ! git -C "$EXTRA_WT" diff --cached --quiet; then
+            git -C "$EXTRA_WT" commit -m "data: rebuild extra dictionaries from BambooIME source"
+          fi
+          EXTRA_SHA=$(git -C "$EXTRA_WT" rev-parse HEAD)
           SOURCE_SHA=$(git rev-parse HEAD)
-          echo "Rebuild source=$SOURCE_SHA main=$MAIN_SHA"
-          git push --atomic origin "$MAIN_SHA:refs/heads/main"
+          echo "Rebuild source=$SOURCE_SHA main=$MAIN_SHA extra-dicts=$EXTRA_SHA"
+          git push --atomic origin \
+            "$MAIN_SHA:refs/heads/main" \
+            "$EXTRA_SHA:refs/heads/extra-dicts"
           : "${CNB_TOKEN:?缺少 CNB_TOKEN secret，无法镜像 CNB}"
           git push --atomic "https://cnb:${CNB_TOKEN}@cnb.cool/${CNB_REPO}.git" \
             "$SOURCE_SHA:refs/heads/source" \
-            "$MAIN_SHA:refs/heads/main"
+            "$MAIN_SHA:refs/heads/main" \
+            "$EXTRA_SHA:refs/heads/extra-dicts"
