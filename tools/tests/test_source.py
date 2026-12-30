@@ -49,17 +49,17 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(index["version"], build.read_version())
         self.assertEqual([t["id"] for t in index["deploy_targets"]],
                          ["wanxiang-base", "wanxiang-pro"])
-        self.assertEqual(len(index["common_files"]), 72)
+        self.assertEqual(len(index["common_files"]), 73)
         self.assertEqual(len(index["base_only_files"]), 24)
-        self.assertEqual(len(index["common_files"]) + len(index["base_only_files"]), 96)
+        self.assertEqual(len(index["common_files"]) + len(index["base_only_files"]), 97)
         self.assertEqual(index["pro_overlay_dir"], "bamboo/variants/wanxiang-pro")
         self.assertEqual(len(index["pro_overlay_files"]), 4)
         self.assertEqual(len(index["pro_generated_dicts"]), 7)
         self.assertEqual([a["aux"] for a in index["auxiliary"]], list(migrate_aux.SCHEMES))
         # index 里的每个路径都要能在 source 的 Base、Pro 模板或辅助码目录找到。
         for rel in index["common_files"] + index["base_only_files"]:
-            if rel == "wanxiang_bamboo.dict.yaml":
-                self.assertTrue((build.BAMBOO / rel).is_file(), rel)
+            if rel.startswith("dicts/Bamboo"):
+                self.assertTrue((build.BAMBOO / Path(rel).name).is_file(), rel)
             else:
                 self.assertTrue((build.BASE / rel).is_file(), rel)
         for rel in index["pro_overlay_files"]:

@@ -108,10 +108,20 @@ class SyncTests(unittest.TestCase):
             catalog = sync_dicts.write_extra_tree(out, snapshot, cache)
             self.assertEqual(catalog["branch"], "extra-dicts")
             self.assertEqual(catalog["upstream_commit"], COMMIT)
-            self.assertEqual([item["id"] for item in catalog["dicts"]], list(sync_dicts.EXTRA_DICT_IDS))
+            self.assertEqual(
+                [item["id"] for item in catalog["dicts"]],
+                list(sync_dicts.EXTRA_DICT_IDS) + ["BambooPopular"],
+            )
             for item in catalog["dicts"]:
                 data = (out / "dicts" / f"{item['id']}.dict.yaml").read_bytes()
-                self.assertEqual(data, blobs[item["id"]])
+                if item["id"] == "BambooPopular":
+                    expected = build.set_dict_version(
+                        (build.BAMBOO / "BambooPopular.dict.yaml").read_text(encoding="utf-8"),
+                        "BambooPopular.dict.yaml",
+                    ).encode("utf-8")
+                    self.assertEqual(data, expected)
+                else:
+                    self.assertEqual(data, blobs[item["id"]])
                 self.assertEqual(sync_dicts._sha256(data), item["sha256"])
             self.assertEqual(json.loads((out / "catalog.json").read_text(encoding="utf-8")), catalog)
             readme = (out / "README.md").read_text(encoding="utf-8")

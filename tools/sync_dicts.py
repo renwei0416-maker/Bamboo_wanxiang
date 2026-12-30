@@ -44,6 +44,7 @@ if str(TOOLS) not in sys.path:
 
 import build
 import deploy
+import sync_sogou
 
 UPSTREAM_REPOSITORY = "amzxyz/rime-wanxiang-data"
 UPSTREAM_REF = "wanxiang"
@@ -462,7 +463,7 @@ def _write_json(path: Path, obj: Any) -> None:
 
 
 def write_extra_tree(out_dir: Path, snapshot: dict, cache: Path) -> dict:
-    """生成 extra-dicts 分支根：七个可选词典 + catalog + 说明/许可。"""
+    """生成 extra-dicts 分支根：七个可选词典 + BambooPopular + catalog + 说明/许可。"""
     out_dir = out_dir.resolve()
     cache = cache.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -484,6 +485,23 @@ def write_extra_tree(out_dir: Path, snapshot: dict, cache: Path) -> dict:
                 "sha256": item["sha256"],
             }
         )
+    # BambooIME 自有的网络新词词库：与 main 的 dicts/BambooPopular.dict.yaml 同一份字节。
+    popular_path = build.BAMBOO / "BambooPopular.dict.yaml"
+    if not popular_path.is_file():
+        raise SyncError("缺少 sources/bamboo/BambooPopular.dict.yaml，无法生成 extra-dicts")
+    popular_data = build.set_dict_version(
+        popular_path.read_bytes().decode("utf-8"), "BambooPopular.dict.yaml"
+    ).encode("utf-8")
+    (dict_dir / "BambooPopular.dict.yaml").write_bytes(popular_data)
+    catalog_dicts.append(
+        {
+            "id": "BambooPopular",
+            "name": "搜狗网络新词",
+            "path": "dicts/BambooPopular.dict.yaml",
+            "size": len(popular_data),
+            "sha256": _sha256(popular_data),
+        }
+    )
     catalog = {
         "format": EXTRA_CATALOG_FORMAT,
         "branch": EXTRA_BRANCH,
@@ -513,7 +531,12 @@ def write_extra_tree(out_dir: Path, snapshot: dict, cache: Path) -> dict:
     return catalog
 
 
-def apply_cache(cache: Path, out_dir: Path, allow_dirty: bool = False) -> dict:
+def apply_cache(
+    cache: Path,
+    out_dir: Path,
+    allow_dirty: bool = False,
+    sogou_cache: Optional[Path] = None,
+) -> dict:
     cache = cache.resolve()
     out = out_dir.resolve()
     snapshot = load_cache_snapshot(cache)
@@ -532,14 +555,31 @@ def apply_cache(cache: Path, out_dir: Path, allow_dirty: bool = False) -> dict:
             raise SyncError(f"内置词典 {dict_id} 的缓存字节与快照不一致")
     old_extras = old_snapshot.get("extras") if isinstance(old_snapshot, dict) else None
     changed_extra = old_extras != snapshot["extras"]
-    changed = changed_builtin or changed_extra or old_snapshot is None
+    sogou = None
+    if sogou_cache is not None:
+        # 用本次日更后的内置词典作去重基准；只在字节变化时写 source 文件。
+        sogou = sync_sogou.apply(Path(sogou_cache), builtin_dir=cache / "dicts", write=True)
+    changed_sogou = bool(sogou and sogou["changed"])
+    changed = changed_builtin or changed_extra or old_snapshot is None or changed_sogou
     result = {
         "changed": changed,
         "builtin_changed": changed_builtin,
         "extra_changed": changed_extra,
+        "sogou_changed": changed_sogou,
         "snapshot_needed": old_snapshot is None,
         "snapshot": snapshot,
     }
+    if sogou is not None:
+        result["sogou"] = {
+            "changed": changed_sogou,
+            "path": sogou["path"],
+            "size": sogou["size"],
+            "sha256": sogou["sha256"],
+            "version": sogou["version"],
+            "total": sogou["total"],
+            "kept": sogou["kept"],
+            "removed": sogou["removed"],
+        }
     if not changed:
         _prepare_empty_dir(out)
         _write_json(out / "result.json", result)
@@ -559,6 +599,23 @@ def apply_cache(cache: Path, out_dir: Path, allow_dirty: bool = False) -> dict:
         # 2) 锁文件记录新的数据时点；内置词典变化时重新生成 Pro 参考哈希。
         new_lock = dict(lock)
         new_lock["dicts_snapshot"] = snapshot
+        if sogou is not None:
+            new_lock["sogou_snapshot"] = {
+                "format": sync_sogou.SNAPSHOT_FORMAT,
+                "repository": sync_sogou.UPSTREAM_REPOSITORY,
+                "ref": sync_sogou.UPSTREAM_REF,
+                "source_file": sync_sogou.SOURCE_FILE,
+                "version": sogou["version"],
+                "source_size": sogou["source_size"],
+                "source_sha256": sogou["source_sha256"],
+                "path": sogou["path"],
+                "size": sogou["size"],
+                "sha256": sogou["sha256"],
+                "total": sogou["total"],
+                "kept": sogou["kept"],
+                "removed": sogou["removed"],
+                "dedupe_dicts": list(sync_sogou.DEDUPE_DICT_IDS),
+            }
         if changed_builtin or "generated_reference" not in lock:
             new_lock["generated_reference"] = regenerate_references(new_lock)
         build.LOCK_PATH.write_bytes(
@@ -615,7 +672,12 @@ def cmd_fetch(args: argparse.Namespace) -> int:
 
 
 def cmd_apply(args: argparse.Namespace) -> int:
-    result = apply_cache(Path(args.cache), Path(args.out), allow_dirty=args.allow_dirty)
+    result = apply_cache(
+        Path(args.cache),
+        Path(args.out),
+        allow_dirty=args.allow_dirty,
+        sogou_cache=Path(args.sogou_cache) if args.sogou_cache else None,
+    )
     if not result["changed"]:
         return 0
     return 0
@@ -631,6 +693,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     apply.add_argument("--cache", required=True)
     apply.add_argument("--out", required=True, help="成品目录；必须为空或不存在")
     apply.add_argument("--allow-dirty", action="store_true", help="跳过 source 词典/锁文件的干净检查")
+    apply.add_argument("--sogou-cache", help="已校验的 SogouPopularDict 缓存目录；给出时一并更新 BambooPopular")
     apply.set_defaults(func=cmd_apply)
     args = parser.parse_args(argv)
     try:

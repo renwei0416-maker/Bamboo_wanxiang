@@ -10,7 +10,8 @@
 
 发布目标：GitHub 与 CNB 各一个滚动 Release，固定 tag ``dicts``，固定资产名。
 清单 ``wanxiang-dicts.json`` 统一描述 11 份内置词库、7 份扩展词库
-与 1 份 BambooIME 增量词库（``wanxiang_bamboo``，位于方案根目录）。
+与 2 份 BambooIME 自有词库（``BambooUpdate`` 增量词库、``BambooPopular`` 网络新词，
+均位于 main 的 dicts/ 目录）。
 """
 
 from __future__ import annotations
@@ -68,11 +69,14 @@ BUILTIN_IDS: Tuple[str, ...] = (
 EXTRA_IDS: Tuple[str, ...] = (
     "fangyan", "huaxue", "shici", "taifeng", "wuzhong", "yaopin", "yixue",
 )
-# BambooIME 自有的增量词库（非上游万象词库），随 main 发布在方案根目录。
-BAMBOO_IDS: Tuple[str, ...] = ("wanxiang_bamboo",)
+# BambooIME 自有词库（非上游万象词库），随 main 发布在 dicts/ 目录。
+# BambooUpdate：增量词库（默认导入）；BambooPopular：搜狗网络新词（可选层）。
+BAMBOO_IDS: Tuple[str, ...] = ("BambooPopular", "BambooUpdate")
 BUILTIN_SET = frozenset(BUILTIN_IDS)
 EXTRA_SET = frozenset(EXTRA_IDS)
 BAMBOO_SET = frozenset(BAMBOO_IDS)
+# extra-dicts 分支的 catalog.json 除七份扩展词典外，还附带 BambooPopular（与 main 同一份）。
+EXTRA_TREE_IDS: Tuple[str, ...] = EXTRA_IDS + ("BambooPopular",)
 
 # 每个 id 的标题与用途文案（清单 name / purpose）。
 METADATA: Dict[str, Tuple[str, str]] = {
@@ -94,13 +98,14 @@ METADATA: Dict[str, Tuple[str, str]] = {
     "yixue": ("医学", "医学术语词库"),
     "fangyan": ("方言", "方言词汇词库"),
     "taifeng": ("台风", "台风名称词库"),
-    "wanxiang_bamboo": ("BambooIME 增量词库", "BambooIME 自有的增量词条（非上游万象词库）"),
+    "BambooUpdate": ("BambooIME 增量词库", "BambooIME 自有的增量词条（非上游万象词库）"),
+    "BambooPopular": ("搜狗网络新词", "来自 SogouPopularDict 的网络流行新词，已按内置全拼词库去重"),
 }
 
 PRO_SAME_AS_BASE = frozenset({"abbrev", "en", "mixed"})
 PRO_ABSENT = frozenset({"t9_abbrev"})
 
-# 清单 entries 顺序：内置按 id 排序，随后扩展按 id 排序，最后是 BambooIME 增量词库。
+# 清单 entries 顺序：内置按 id 排序，随后扩展按 id 排序，最后是 BambooIME 自有词库。
 EXPECTED_ORDER: Tuple[Tuple[str, str], ...] = tuple(
     [(id_, "builtin") for id_ in sorted(BUILTIN_IDS)]
     + [(id_, "extra") for id_ in sorted(EXTRA_IDS)]
@@ -241,16 +246,14 @@ def _pro_target(id_: str) -> Optional[str]:
 
 
 def _entry_relpath(id_: str, kind: str) -> str:
-    """词库在清单中的相对方案根目录路径；BambooIME 增量词库位于方案根。"""
-    if kind == "bamboo":
-        return f"{id_}.dict.yaml"
+    """词库在方案根目录下的相对路径；全部词库都位于 dicts/。"""
     return f"dicts/{id_}.dict.yaml"
 
 
 def _entry_targets(id_: str, kind: str) -> dict:
-    """词库在 Base/Pro 目标中的落点。增量词库两端都是方案根的同一份原始文件。"""
+    """词库在 Base/Pro 目标中的落点。BambooIME 自有词库两端都是 dicts/ 下的同一份文件。"""
+    rel = f"dicts/{id_}.dict.yaml"
     if kind == "bamboo":
-        rel = f"{id_}.dict.yaml"
         return {"base": rel, "pro": rel}
     asset = f"{id_}.dict.yaml"
     return {"base": f"dicts/{asset}", "pro": _pro_target(id_)}
@@ -364,9 +367,9 @@ def _load_extras(extra_dir: Path, catalog: dict) -> Dict[str, bytes]:
         if not isinstance(item, dict):
             raise ReleaseError(f"{label} 必须是对象")
         dict_id = item.get("id")
-        if not isinstance(dict_id, str) or not re.fullmatch(r"[a-z0-9_]+", dict_id):
+        if not isinstance(dict_id, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", dict_id):
             raise ReleaseError(f"{label} 的 id 非法: {dict_id!r}")
-        if dict_id not in EXTRA_SET:
+        if dict_id not in set(EXTRA_TREE_IDS):
             raise ReleaseError(f"extra-dicts 出现白名单外的词库 id: {dict_id!r}")
         if dict_id in seen:
             raise ReleaseError(f"extra-dicts 词库 id 重复: {dict_id}")
@@ -390,10 +393,10 @@ def _load_extras(extra_dir: Path, catalog: dict) -> Dict[str, bytes]:
         files[dict_id] = _read_checked_file(
             path, label=f"extra-dicts {expected_rel}", expected_size=size, expected_sha=sha, max_bytes=MAX_DICT_BYTES
         )
-    missing = EXTRA_SET - seen
-    if missing or len(items) != len(EXTRA_SET):
+    missing = set(EXTRA_TREE_IDS) - seen
+    if missing or len(items) != len(EXTRA_TREE_IDS):
         raise ReleaseError(f"extra-dicts 词库 id 不完整：缺少 {sorted(missing)}，实际 {len(items)} 项")
-    _check_no_unlisted_dicts(extra_dir, EXTRA_IDS, "extra-dicts")
+    _check_no_unlisted_dicts(extra_dir, EXTRA_TREE_IDS, "extra-dicts")
     return files
 
 
@@ -426,7 +429,7 @@ def load_candidate(
     upstream = _load_upstream(main_dir, extra_dir, catalog)
     extra_files = _load_extras(extra_dir, catalog)
 
-    _check_no_unlisted_dicts(main_dir, BUILTIN_IDS, "main")
+    _check_no_unlisted_dicts(main_dir, tuple(BUILTIN_IDS) + BAMBOO_IDS, "main")
     entries: List[dict] = []
     files: Dict[str, bytes] = {}
     for id_, kind in EXPECTED_ORDER:
@@ -437,8 +440,10 @@ def load_candidate(
             )
         elif kind == "bamboo":
             data = _read_checked_file(
-                main_dir / asset, label=f"main {asset}", expected_size=None, expected_sha=None, max_bytes=MAX_DICT_BYTES
+                main_dir / "dicts" / asset, label=f"main dicts/{asset}", expected_size=None, expected_sha=None, max_bytes=MAX_DICT_BYTES
             )
+            if id_ == "BambooPopular" and extra_files.get(id_) != data:
+                raise ReleaseError("main dicts/BambooPopular.dict.yaml 与 extra-dicts dicts/BambooPopular.dict.yaml 字节不一致")
         else:
             data = extra_files[id_]
         files[asset] = data
@@ -1523,11 +1528,12 @@ def _release_body(candidate: Candidate) -> str:
     return (
         "Bamboo 万象词库滚动 Release。\n\n"
         f"- tag：`{RELEASE_TAG}`\n"
-        f"- 资产：11 份内置词库、7 份扩展词库、1 份 BambooIME 增量词库（`wanxiang_bamboo.dict.yaml`）、`{LICENSE_NAME}`、`{NOTICE_NAME}`、`{MANIFEST_NAME}`\n"
+        f"- 资产：11 份内置词库、7 份扩展词库、2 份 BambooIME 自有词库（`BambooUpdate.dict.yaml` 增量词库、`BambooPopular.dict.yaml` 网络新词）、`{LICENSE_NAME}`、`{NOTICE_NAME}`、`{MANIFEST_NAME}`\n"
         f"- 上游：`{UPSTREAM_REPOSITORY}` `{UPSTREAM_REF}` @ `{candidate.upstream['commit']}`\n"
         f"- 同步时间：`{candidate.upstream['synced_at']}`，许可证：`{LICENSE_ID}`\n\n"
         "资产名为固定普通文件名；清单记录每份词库的 size、sha256 与两端下载地址。"
-        "`wanxiang_bamboo` 是 BambooIME 自有增量词库，随 main 方案根目录一起发布到 Base 与 Pro。"
+        "`BambooUpdate` 是 BambooIME 自有增量词库，`BambooPopular` 是去重后的搜狗网络新词；"
+        "两者都随 main 发布到 `dicts/`，Base 与 Pro 的落点相同。"
     )
 
 

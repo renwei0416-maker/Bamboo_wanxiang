@@ -22,20 +22,26 @@
 
 ### 2. `amzxyz/rime-wanxiang-data`
 
-- 仓库：<https://github.com/amzxyz/rime-wanxiang-data>（上游词库数据仓库）。本仓库从它的 `wanxiang` 分支同步 11 份内置词库（写回 `sources/upstream/base/dicts/` 并进入 `main`/zip）与 7 份可选分类词库（只进 `extra-dicts` 分支）；上游 commit、逐文件大小与 SHA-256 记录在 `upstream.lock.json.dicts_snapshot`，时间点为 `synced_at`。其许可是 CC BY 4.0，另有 `LICENSE-SCOPE` 说明代码与数据的边界；本仓库只引入上述数据文件，没有引入该仓库的脚本。
+- 仓库：<https://github.com/amzxyz/rime-wanxiang-data>（上游词库数据仓库）。本仓库从它的 `wanxiang` 分支同步 11 份内置词库（写回 `sources/upstream/base/dicts/` 并进入 `main`/zip）与 7 份可选分类词库（只进 `extra-dicts` 分支）；上游 commit、逐文件大小与 SHA-256 记录在 `upstream.lock.json.dicts_snapshot`，时间点为 `synced_at`。其许可是 CC BY 4.0，另有 `LICENSE-SCOPE` 说明代码与数据的边界；本仓库只引入上述数据文件，没有引入该仓库的脚本。`extra-dicts` 分支另附的 `dicts/BambooPopular.dict.yaml` 不来自该仓库，来源见下一节。
+
+### 3. `ASC8384/SogouPopularDict`
+
+- 仓库：<https://github.com/ASC8384/SogouPopularDict>（搜狗输入法网络流行新词的社区收集项目），采用分支 `main`，数据文件 `data/luna_pinyin.sogoupopular.dict.yaml`；许可证为 **MIT**（以上游 `LICENSE` 原文为准）。
+- 本仓库用 `tools/sync_sogou.py` 读取该累计词表，生成 `sources/bamboo/BambooPopular.dict.yaml`（进入 `main` 的 `dicts/BambooPopular.dict.yaml`，并在 `extra-dicts` 放同一份字节）。加工只做：丢弃注释与文件头、原样保留每个保留词条的词面/拼音/顺序、按本仓库内置全拼词库（`jichu`、`diming`、`mingren`、`yiren`、`duoyin`、`cuoyin`）去重，并重写文件头（`name`、`version`、注释）。未修改保留词条的词面、拼音或权重。
+- 该文件不来自 `amzxyz/rime-wanxiang-data`，不适用 CC BY 4.0 的上游数据声明；其来源与许可以 SogouPopularDict 的 MIT 许可为准。上游词表版本与时点、去重数量与结果哈希记录在 `upstream.lock.json.sogou_snapshot`。
 
 ## 本仓库新增内容
 
-- `tools/build.py`、`tools/deploy.py`、`tools/sync_dicts.py`、`tools/migrate_aux.py`、`tools/yaml_subset.py`、`tools/tests/`、`sources/auxiliary/{index.yaml,codes/,chaifen/}`（由 CSV 迁移出的规范源）、`sources/bamboo/`、`sources/templates/`、`.github/workflows/sync-dicts.yml`、`docs/`、`NOTICE.md`、构建根 `README.md` 及生成的清单为本仓库新增或改写部分。
+- `tools/build.py`、`tools/deploy.py`、`tools/sync_dicts.py`、`tools/sync_sogou.py`、`tools/migrate_aux.py`、`tools/yaml_subset.py`、`tools/tests/`、`sources/auxiliary/{index.yaml,codes/,chaifen/}`（由 CSV 迁移出的规范源）、`sources/bamboo/`、`sources/templates/`、`.github/workflows/sync-dicts.yml`、`.github/workflows/rebuild-bamboo.yml`、`.github/workflows/release-dicts.yml`、`docs/`、`NOTICE.md`、构建根 `README.md` 及生成的清单为本仓库新增或改写部分。
 - 除另有说明外，这些新增材料同样以 **CC BY 4.0** 提供（与随附 `LICENSE` 一致）。再分发请保留署名与许可声明。
-- `wanxiang_bamboo.dict.yaml` 的骨架与注释为本仓库原创；以后加入词条时，作者需确认其来源与许可。
+- `BambooUpdate.dict.yaml`（BambooIME 增量词库）的骨架与注释为本仓库原创；以后加入词条时，作者需确认其来源与许可。`BambooPopular.dict.yaml` 是按 `ASC8384/SogouPopularDict` 的 MIT 许可生成的加工文件，来源与加工方式见上节。
 
 ## 对上游材料所做的修改（摘要）
 
-1. **main 的 Base 运行时**：取标签运行时子集 95 个文件（去掉上游 `README.md`、`AGENTS.md`），加入本仓库 `wanxiang_bamboo.dict.yaml`。其中 `wanxiang_t9.schema.yaml`、`wanxiang_t9i.schema.yaml` 各改一行 `dictionary: wanxiang_lite` → `dictionary: wanxiang`（上游 Base 子集没有 `wanxiang_lite`）；`wanxiang.dict.yaml` 在 `import_tables` 的 `...` 前增加 `wanxiang_bamboo`。上游 `default.yaml` 原样保留（方案列表只启用 `wanxiang`）。
-2. **Pro 模板**：`bamboo/variants/wanxiang-pro/` 的 `default.yaml`、`wanxiang_pro.schema.yaml`、`custom/wanxiang_pro.custom.yaml` 与上游模板字节一致；`wanxiang_pro.dict.yaml` 只在 `import_tables` 的 `...` 前增加 `wanxiang_bamboo`。
+1. **main 的 Base 运行时**：取标签运行时子集 95 个文件（去掉上游 `README.md`、`AGENTS.md`），在 `dicts/` 加入本仓库的 `BambooUpdate.dict.yaml` 与 `BambooPopular.dict.yaml`。其中 `wanxiang_t9.schema.yaml`、`wanxiang_t9i.schema.yaml` 各改一行 `dictionary: wanxiang_lite` → `dictionary: wanxiang`（上游 Base 子集没有 `wanxiang_lite`）；`wanxiang.dict.yaml` 在 `import_tables` 的 `...` 前增加 `dicts/BambooUpdate`。上游 `default.yaml` 原样保留（方案列表只启用 `wanxiang`）。
+2. **Pro 模板**：`bamboo/variants/wanxiang-pro/` 的 `default.yaml`、`wanxiang_pro.schema.yaml`、`custom/wanxiang_pro.custom.yaml` 与上游模板字节一致；`wanxiang_pro.dict.yaml` 只在 `import_tables` 的 `...` 前增加 `dicts/BambooUpdate`。`dicts/BambooPopular` 不被任何随包方案默认导入。
 3. **部署时生成**：main 不预存 `.pro.dict.yaml` 文件。参考部署器用上游 `aux_go.py` 的规则（`deploy.py` 的纯 Python 函数）从 main 里的七份 Base 词库与 `bamboo/codes/<aux>.yaml` 生成七个 `dicts/*.pro.dict.yaml`，并把 `bamboo/chaifen/chaifen_<aux>.txt` 复制为 `lua/data/chaifen.txt`。拼音、汉字、词频、词条、辅助码值、schema id 均未改动。内置词典原字节由上游数据同步而来，未手工改词条。
-4. **版本**：本仓库版本号 `0.3.0` 位于 `sources/bamboo/version.txt` 与 `bamboo/index.yaml`/清单；上游方案 `version.txt` 保持标签的 `18.4.3`。词典数据时点由 `upstream.lock.json.dicts_snapshot` 单独记录。
+4. **版本**：本仓库版本号 `0.3.0` 位于 `sources/bamboo/version.txt` 与 `bamboo/index.yaml`/清单；上游方案 `version.txt` 保持标签的 `18.4.3`。词典数据时点由 `upstream.lock.json.dicts_snapshot` 记录，搜狗网络新词的来源时点由 `upstream.lock.json.sogou_snapshot` 记录。
 
 逐类差异、数量、参考哈希与验证见 `docs/UPSTREAM_DIFF.md`、`docs/DATA_AND_VARIANTS.md`、`docs/VERIFICATION.md`。
 
@@ -45,6 +51,6 @@
 
 ## 合规提示
 
-- 再分发 `main` 或 zip 时请保留其 `NOTICE.md`、`LICENSE` 与 `wanxiang_bamboo.dict.yaml` 的来源说明；它们已经包含在生成 main 与清单中。
+- 再分发 `main` 或 zip 时请保留其 `NOTICE.md`、`LICENSE` 与 `dicts/BambooUpdate.dict.yaml`、`dicts/BambooPopular.dict.yaml` 的来源说明；它们已经包含在生成 main 与清单中。
 - 不要把上游 Release 整包直接当作本仓库成品发布；本仓库 main 由 `tools/build.py` 生成，带 `manifest.json`、`bamboo/index.yaml` 及规范源。
 - 如对许可或署名有疑问，以对应上游仓库在所用 ref 下的 `LICENSE` 与数据许可说明原文为准。

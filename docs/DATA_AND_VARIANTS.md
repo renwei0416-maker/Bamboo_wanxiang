@@ -37,8 +37,8 @@
 | 文件 | 改动 |
 | --- | --- |
 | `wanxiang_t9.schema.yaml`、`wanxiang_t9i.schema.yaml` | 各一行 `dictionary: wanxiang_lite` → `dictionary: wanxiang`（上游 Base 子集不含 `wanxiang_lite`） |
-| `wanxiang.dict.yaml` | `import_tables` 的 `...` 前加 `- wanxiang_bamboo` |
-| 新增 `wanxiang_bamboo.dict.yaml` | 本仓库空增量词库骨架，不在上游内 |
+| `wanxiang.dict.yaml` | `import_tables` 的 `...` 前加 `- dicts/BambooUpdate` |
+| 新增 `dicts/BambooUpdate.dict.yaml`、`dicts/BambooPopular.dict.yaml` | 本仓库自有空增量词库骨架与网络新词（不在上游内；均不默认导入） |
 
 5 个 `opencc/wanxiang/*.ocd2` 是上游生成/编译产物（文本源 → ocd2），标签树里没有二进制；取九个上游 Pro 整包的相同文件核对为同一字节（SHA-256 记录在锁文件）。
 
@@ -46,8 +46,8 @@
 
 ### Base 运行时统计（main 根）
 
-- 上游源 97，剔除 `README.md`、`AGENTS.md` = 95；加 `wanxiang_bamboo.dict.yaml` = **96 个运行时文件**。
-- `wanxiang_bamboo.dict.yaml` 为空骨架（`name: wanxiang_bamboo`，`version: "0.1.0"`，无词条；只有标准表头和 `...`）。所以不会改变现有候选，只建立可扩增的增量层。
+- 上游源 97，剔除 `README.md`、`AGENTS.md` = 95；加 `dicts/BambooUpdate.dict.yaml` 与 `dicts/BambooPopular.dict.yaml` = **97 个运行时文件**。
+- `dicts/BambooUpdate.dict.yaml` 为空骨架（`name: BambooUpdate`，无词条；只有标准表头和 `...`）；`dicts/BambooPopular.dict.yaml` 为 `sync_sogou.py` 生成的搜狗网络新词（仅两列词面+全拼，已按 6 份正常全拼内置词库的词面去重）。二者均不在顶层 `import_tables` 中，默认不改变现有候选；启用后经 `bamboo.dict.yaml` 逐层引入。
 - 上游 `default.yaml` 原样保留：`schema_list` 只启用 `wanxiang`；T9/T9i 文件在目录里，但默认不启用。不存在 `defaults/t9.yaml` 或 profile 覆盖配置。
 - 运行时包含 `custom/wanxiang.custom.yaml`（上游 Base 自带，默认全拼）与 `custom/wanxiang_pro.custom.yaml`（仅 Pro 模板使用，不属 Base 运行时）。
 
@@ -90,7 +90,7 @@ main 的 `bamboo/variants/wanxiang-pro/`（source `sources/upstream/pro/`）四�
 | `default.yaml` | 相同 | `05b5d5935988` |
 | `wanxiang_pro.schema.yaml` | 相同 | `2ece3ece244e` |
 | `custom/wanxiang_pro.custom.yaml` | 相同（默认选项“自然码”） | `4b0bda2e90d3` |
-| `wanxiang_pro.dict.yaml` | 只在 `import_tables` 的 `...` 前插入 `- wanxiang_bamboo` | — |
+| `wanxiang_pro.dict.yaml` | 只在 `import_tables` 的 `...` 前插入 `- dicts/BambooUpdate` | — |
 
 九个 Pro 辅助码整包的这四个模板逐字节相同（已核对 zrm 与其他七版/wx）。Pro 词库入口仅七份：`dicts/{zi,cuoyin,jichu,duoyin,diming,mingren,yiren}.pro.dict.yaml`。`abbrev`、`t9_abbrev`、`en`、`mixed` 不在 Pro 入口；相关公共文件（`dicts/abbrev/en/mixed`、`lua` 等）仍由 `common_files` 提供。
 
@@ -100,7 +100,7 @@ main 的 `bamboo/variants/wanxiang-pro/`（source `sources/upstream/pro/`）四�
 
 - 本仓库版本：`sources/bamboo/version.txt` = `0.3.0`，写入 `bamboo/index.yaml`、`manifest.json`、zip 名 `Bamboo_wanxiang-0.3.0.zip`。
 - 上游方案版本（`version.txt`）保持 `18.4.3`，也在 `bamboo/index.yaml.wanxiang_version` 记录。上游数据快照另记于 `upstream.lock.json.dicts_snapshot`，不与方案版本混同。
-- `wanxiang_bamboo.dict.yaml` 当前只有表头与 `...`，没有词条；Base/Pro 入口都已导入它。后续新增词条时不得改上游词条，只追加到这里并保留本仓库来源说明。
+- `dicts/BambooUpdate.dict.yaml` 当前只有表头与 `...`，没有词条；Base/Pro 入口都已导入它。`dicts/BambooPopular.dict.yaml` 随 `main` 进入 `dicts/` 但不默认导入，由客户端「词库管理」显式启用并以 `bamboo.dict.yaml` 挂载。后续新增词条时不得改上游词条，只追加到自有文件并保留本仓库来源说明。
 - **11 份内置词典**：`build.BUILTIN_DICT_IDS` 白名单中的 `abbrev, cuoyin, diming, duoyin, en, jichu, mingren, mixed, t9_abbrev, yiren, zi`；原字节取自 `rime-wanxiang-data@wanxiang` 的 `dicts/<id>.dict.yaml`，写回 `sources/upstream/base/dicts/` 的规范副本，构建时直接从那里复制进 main。每次同步写入 main/zip，不新增 Rime 词库加载入口，也不 bump 方案版本。source 中这 11 个文件因此可能不同于 v18.4.3 标签归档；以 `upstream.lock.json.dicts_snapshot` 的哈希为准。
-- **7 份可选分类词典**：从同一数据仓库的 `extra-dicts.json` 白名单取出 `shici, wuzhong, huaxue, yaopin, yixue, fangyan, taifeng`，原字节放进独立孤儿分支 `extra-dicts` 的 `dicts/`。它们不进入 main/zip，默认不启用；`catalog.json` 记录名称、路径、字节数与 SHA-256。安装及启用由用户/宿主自行处理，见该分支 README。
+- **7 份可选分类词典**：从同一数据仓库的 `extra-dicts.json` 白名单取出 `shici, wuzhong, huaxue, yaopin, yixue, fangyan, taifeng`，原字节放进独立孤儿分支 `extra-dicts` 的 `dicts/`，同分支还附带与 main 同一份字节的 `dicts/BambooPopular.dict.yaml`（`catalog.json` 共 8 项）。7 份扩展不进入 main/zip，默认不启用；`catalog.json` 记录名称、路径、字节数与 SHA-256。安装及启用由客户端「下载词库…」/「词库管理」处理，见该分支 README。
 - 数据源、白名单、同步时点保存在 `upstream.lock.json.dicts_snapshot`；工作流及本地命令见 `MAINTENANCE.md`。

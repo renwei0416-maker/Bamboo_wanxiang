@@ -10,8 +10,8 @@
 
 设计：
   * source 是唯一手工维护分支；main 是生成物，不手工改。
-  * main 根目录就是一套完整可用的 Rime 万象 Base 方案（含 wanxiang_bamboo
-    增量词库）；并附带 bamboo/ 资源目录：index.yaml、九套辅助码 YAML/拆分表
+* main 根目录就是一套完整可用的 Rime 万象 Base 方案（含 dicts/BambooUpdate
+  增量词库与 dicts/BambooPopular 网络新词）；并附带 bamboo/ 资源目录：index.yaml、九套辅助码 YAML/拆分表
     和 Pro 四模板。资源路径全部按 main 根目录书写。
   * 部署时按 bamboo/index.yaml 选择 wanxiang-base 或 wanxiang-pro；Pro 用所选辅助码
     注入 Base 的七个词库并替换 lua/data/chaifen.txt，不把九套词库提交进 main。
@@ -44,6 +44,9 @@ BASE = UPSTREAM / "base"
 PRO = UPSTREAM / "pro"
 AUX = ROOT / "sources" / "auxiliary"
 BAMBOO = ROOT / "sources" / "bamboo"
+BAMBOO_UPDATE_ID = "BambooUpdate"
+BAMBOO_POPULAR_ID = "BambooPopular"
+BAMBOO_DICT_IDS = (BAMBOO_UPDATE_ID, BAMBOO_POPULAR_ID)
 TEMPLATES = ROOT / "sources" / "templates"
 LOCK_PATH = ROOT / "upstream.lock.json"
 
@@ -153,8 +156,8 @@ def set_dict_version(text: str, label: str) -> str:
 
 def add_bamboo_import(text: str, label: str) -> str:
     """在上游 Rime 词库头的 import_tables 列表末尾、`...` 之前加入增量词库。"""
-    if "wanxiang_bamboo" in text:
-        raise RuntimeError(f"{label}: 已包含 wanxiang_bamboo，不再重复插入")
+    if BAMBOO_UPDATE_ID in text:
+        raise RuntimeError(f"{label}: 已包含 {BAMBOO_UPDATE_ID}，不再重复插入")
     newline = "\r\n" if "\r\n" in text else "\n"
     lines = text.splitlines(keepends=True)
     in_imports = False
@@ -163,7 +166,7 @@ def add_bamboo_import(text: str, label: str) -> str:
             in_imports = True
             continue
         if in_imports and line.strip() == "...":
-            lines.insert(index, f"  - wanxiang_bamboo      # BambooIME 增量词库（非上游万象词库）{newline}")
+            lines.insert(index, f"  - dicts/{BAMBOO_UPDATE_ID}      # BambooIME 增量词库（非上游万象词库）{newline}")
             return "".join(lines)
     raise RuntimeError(f"{label}: 找不到 import_tables 后的 `...`，无法加入增量词库")
 
@@ -255,7 +258,8 @@ def check_source() -> Tuple[dict, List[str]]:
     errors.extend(migrate_aux.check_repo())
     for rel in (
         "sources/bamboo/version.txt",
-        "sources/bamboo/wanxiang_bamboo.dict.yaml",
+        f"sources/bamboo/{BAMBOO_UPDATE_ID}.dict.yaml",
+        f"sources/bamboo/{BAMBOO_POPULAR_ID}.dict.yaml",
         "sources/templates/README.main.md",
         "LICENSE",
         "NOTICE.md",
@@ -295,7 +299,10 @@ def build_index(lock: dict) -> dict:
     overlap = sorted((base_rels - BASE_ONLY_FILES) & BASE_ONLY_FILES)
     if overlap:  # defensive; always empty by construction
         raise RuntimeError("Base 独有文件与公共文件重叠: " + ", ".join(overlap))
-    common_files = sorted((base_rels - BASE_ONLY_FILES) | {"wanxiang_bamboo.dict.yaml"})
+    common_files = sorted(
+        (base_rels - BASE_ONLY_FILES)
+        | {f"dicts/{dict_id}.dict.yaml" for dict_id in BAMBOO_DICT_IDS}
+    )
     aux_entries = []
     for item in src_index["variants"]:
         aux = item["aux"]
@@ -388,8 +395,12 @@ def build_main(out: Path, lock: dict) -> dict:
         wanxiang_dict,
         add_bamboo_import(wanxiang_dict.read_bytes().decode("utf-8"), "wanxiang.dict.yaml"),
     )
-    bamboo_src = (BAMBOO / "wanxiang_bamboo.dict.yaml").read_bytes().decode("utf-8")
-    write_text(out / "wanxiang_bamboo.dict.yaml", set_dict_version(bamboo_src, "wanxiang_bamboo.dict.yaml"))
+    for dict_id in BAMBOO_DICT_IDS:
+        bamboo_src = (BAMBOO / f"{dict_id}.dict.yaml").read_bytes().decode("utf-8")
+        write_text(
+            out / "dicts" / f"{dict_id}.dict.yaml",
+            set_dict_version(bamboo_src, f"{dict_id}.dict.yaml"),
+        )
     # 3) 四份 Pro 模板放到 bamboo/variants/wanxiang-pro；其中 pro 词库入口加 Bamboo 导入。
     for src in sorted(PRO.rglob("*")):
         if not src.is_file():

@@ -49,8 +49,29 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/sync_dicts.py fetch --out "$RUNNER_TEMP/bamboo-sync-cache"
 
+      - name: Fetch and validate Sogou popular dictionary
+        id: sogou
+        # 搜狗网络新词是加分数据源：抓取/校验失败时保留上次的 BambooPopular，不阻断万象同步。
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/sync_sogou.py fetch --out "$RUNNER_TEMP/bamboo-sogou-cache"
+
       - name: Prepare updated dictionaries, main, zip and extra-dicts
-        run: python tools/sync_dicts.py apply --cache "$RUNNER_TEMP/bamboo-sync-cache" --out "$RUNNER_TEMP/bamboo-sync-out"
+        env:
+          SOGOU_OUTCOME: ${{ steps.sogou.outcome }}
+        run: |
+          if [ "$SOGOU_OUTCOME" = "success" ]; then
+            python tools/sync_dicts.py apply \
+              --cache "$RUNNER_TEMP/bamboo-sync-cache" \
+              --sogou-cache "$RUNNER_TEMP/bamboo-sogou-cache" \
+              --out "$RUNNER_TEMP/bamboo-sync-out"
+          else
+            echo "::warning::Sogou 词库抓取失败，本次仅同步万象词库，BambooPopular 保持上次内容"
+            python tools/sync_dicts.py apply \
+              --cache "$RUNNER_TEMP/bamboo-sync-cache" \
+              --out "$RUNNER_TEMP/bamboo-sync-out"
+          fi
 
       - name: Detect whether dictionary content changed
         id: changed
@@ -78,7 +99,7 @@ jobs:
 
           if [ "${{ steps.changed.outputs.changed }}" = "true" ]; then
             # source：只自动提交白名单词典与锁文件，源码/文档仍需人工改动和评审。
-            git add -- sources/upstream/base/dicts upstream.lock.json
+            git add -- sources/upstream/base/dicts upstream.lock.json sources/bamboo/BambooPopular.dict.yaml
             if ! git diff --cached --quiet; then
               git commit -m "data: sync wanxiang dictionaries $STAMP"
             fi
