@@ -236,8 +236,8 @@
     },
     {
       "path": "dicts/BambooUpdate.dict.yaml",
-      "size": 1819,
-      "sha256": "db0d077829fe328495a73f96b882dc5d077aed14906f3fd84210376ffb763b26"
+      "size": 1885,
+      "sha256": "530617c9a98dbfbbafc3c40f8c3321936da83402f8ec53b40225a45126473318"
     },
     {
       "path": "dicts/abbrev.dict.yaml",
