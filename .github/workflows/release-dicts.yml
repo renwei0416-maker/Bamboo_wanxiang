@@ -43,8 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      MAIN_DIR: ${{ runner.temp }}/bamboo-main-dicts
-      EXTRA_DIR: ${{ runner.temp }}/bamboo-extra-dicts
+      MAIN_DIR: ${{ github.workspace }}/.release-work/main
+      EXTRA_DIR: ${{ github.workspace }}/.release-work/extra
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
