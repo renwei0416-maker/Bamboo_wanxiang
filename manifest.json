@@ -50,6 +50,21 @@
       "sha256": "945180e14df07871fff376ea41bf63cf2e96feae24dcba44cba7a6f08517d87e"
     },
     {
+      "path": "LICENSE",
+      "size": 18656,
+      "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94"
+    },
+    {
+      "path": "NOTICE.md",
+      "size": 6365,
+      "sha256": "23eb10afafa53f36eba77537f64e661dc053027f652a44973682c0fff160afff"
+    },
+    {
+      "path": "README.md",
+      "size": 7856,
+      "sha256": "4372bf9927c3444e94ace50886dd9ad3db7d187339a4e597ea816100b32b0925"
+    },
+    {
       "path": "bamboo/chaifen/chaifen_flypy.txt",
       "size": 578767,
       "sha256": "86e636cf4b7507270d9296689c209bd26c98c02c80720594d44a86a5ce443cdc"
@@ -270,11 +285,6 @@
       "sha256": "72d19be950e11a71688b1991534f35ddc9a56fcbf6692baa7524cdf8be478777"
     },
     {
-      "path": "LICENSE",
-      "size": 18656,
-      "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94"
-    },
-    {
       "path": "lua/data/chaifen.txt",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -465,11 +475,6 @@
       "sha256": "1e1d4278bdb96d5311b749d0d2b0fe5014a5719d2ca0fac7287fda6648ea3a42"
     },
     {
-      "path": "NOTICE.md",
-      "size": 6365,
-      "sha256": "23eb10afafa53f36eba77537f64e661dc053027f652a44973682c0fff160afff"
-    },
-    {
       "path": "opencc/wanxiang/Custom_Emoji.txt",
       "size": 22,
       "sha256": "20303c3efed9a4e293471880f29e98b152545f385f440b4e8a58481683e592d2"
@@ -478,16 +483,6 @@
       "path": "opencc/wanxiang/Custom_STPhrases.txt",
       "size": 19,
       "sha256": "4150010248e76c4eb6e3a0ad7fe4d3aa70fb5f39f04ee32d27f22dfbc0651116"
-    },
-    {
-      "path": "opencc/wanxiang/emoji.ocd2",
-      "size": 147511,
-      "sha256": "c0a1f97912e963f71badff320de632beb48043a8582c9c3d4db6ebd474d107a3"
-    },
-    {
-      "path": "opencc/wanxiang/emoji.txt",
-      "size": 136555,
-      "sha256": "5acd5e50c9ae18c970bac6313448cca8fd26dbdf288aebdf3101c06c27ec8353"
     },
     {
       "path": "opencc/wanxiang/HKVariants.ocd2",
@@ -530,6 +525,16 @@
       "sha256": "df4ed9f57ac5c7b7c72c678dac2abad2962dfb037037a7bae1c296d1f23ea5e6"
     },
     {
+      "path": "opencc/wanxiang/emoji.ocd2",
+      "size": 147511,
+      "sha256": "c0a1f97912e963f71badff320de632beb48043a8582c9c3d4db6ebd474d107a3"
+    },
+    {
+      "path": "opencc/wanxiang/emoji.txt",
+      "size": 136555,
+      "sha256": "5acd5e50c9ae18c970bac6313448cca8fd26dbdf288aebdf3101c06c27ec8353"
+    },
+    {
       "path": "opencc/wanxiang_emoji.json",
       "size": 630,
       "sha256": "bdf1c63ce13d047530eee88fbd5d86631868ef70438ae23e1c9813133a9adba9"
@@ -548,11 +553,6 @@
       "path": "opencc/wanxiang_s2tw.json",
       "size": 906,
       "sha256": "516cc76f28daa2f65a00c9f0f3f08b00eaa2e60056db9faed5d9aab07a94c48f"
-    },
-    {
-      "path": "README.md",
-      "size": 7856,
-      "sha256": "4372bf9927c3444e94ace50886dd9ad3db7d187339a4e597ea816100b32b0925"
     },
     {
       "path": "version.txt",
