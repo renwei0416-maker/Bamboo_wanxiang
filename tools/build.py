@@ -54,8 +54,9 @@ RESOURCE_DIR = "bamboo"
 INDEX_FILE = f"{RESOURCE_DIR}/index.yaml"
 PRO_OVERLAY_DIR = f"{RESOURCE_DIR}/variants/wanxiang-pro"
 SYNC_WORKFLOW_FILE = ".github/workflows/sync-dicts.yml"
+EXTRA_RELEASE_WORKFLOW_FILE = ".github/workflows/release-extra.yml"
 # 仓库自动化文件属于 main 分支，但不属于方案内容：不进清单、zip 与部署结果。
-REPOSITORY_FILES = frozenset({SYNC_WORKFLOW_FILE})
+REPOSITORY_FILES = frozenset({SYNC_WORKFLOW_FILE, EXTRA_RELEASE_WORKFLOW_FILE})
 ZIP_DATE_TIME = (2020, 1, 1, 0, 0, 0)
 PRO_DICT_BASES = ("cuoyin", "diming", "duoyin", "jichu", "mingren", "yiren", "zi")
 
@@ -259,7 +260,7 @@ def check_source() -> Tuple[dict, List[str]]:
         "NOTICE.md",
         ".gitattributes",
         ".gitignore",
-        SYNC_WORKFLOW_FILE,
+        *sorted(REPOSITORY_FILES),
         "sources/templates/README.extra.md",
         "sources/templates/NOTICE.extra.md",
     ):
@@ -409,7 +410,8 @@ def build_main(out: Path, lock: dict) -> dict:
     # 5) 根文档/仓库元数据 + bamboo/index.yaml + 生成 README；同步 workflow 只属于仓库。
     for name in ("LICENSE", "NOTICE.md", ".gitattributes", ".gitignore"):
         copy_file(ROOT / name, out / name)
-    copy_file(ROOT / SYNC_WORKFLOW_FILE, out / SYNC_WORKFLOW_FILE)
+    for rel in sorted(REPOSITORY_FILES):
+        copy_file(ROOT / rel, out / rel)
     write_text(out / INDEX_FILE, yaml_subset.dump_scheme_index(index))
     write_text(out / "README.md", render_main_readme(index, lock))
     # 6) manifest.json（清单本身与仓库自动化文件除外，二者都不进 zip）。
