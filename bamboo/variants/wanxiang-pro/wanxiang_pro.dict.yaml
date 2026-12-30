@@ -29,5 +29,5 @@ import_tables:
   #- dicts/fangyan.pro       #收集全国方言
   #- dicts/shici.pro         #更多诗词，基础词库已经收纳小学到高中及网络传唱诗词
   # 更多词库获取：https://github.com/amzxyz/rime-wanxiang-data/releases/tag/dict-nightly
-  - wanxiang_bamboo      # BambooIME 增量词库（非上游万象词库）
+  - dicts/BambooUpdate      # BambooIME 增量词库（非上游万象词库）
 ...

@@ -1,16 +1,17 @@
 # Rime dictionary
 # encoding: utf-8
 #
-# BambooIME 增量词库（BambooIME 自有扩展，不属于上游万象词库）。
+# BambooIME 增量词库（BambooUpdate；BambooIME 自有扩展，不属于上游万象词库）。
 #
 # 用途：
 #   在只有一套上游万象方案数据的前提下，保存 BambooIME 后续新增/调整的词条。
-#   本文件随 main 发布，并由 wanxiang.dict.yaml 与 wanxiang_pro.dict.yaml 导入，
-#   因此 Base、T9/T9i（使用 wanxiang 词库）以及 Pro 都能读到这些词条。
+#   本文件随 main 发布到 dicts/BambooUpdate.dict.yaml，并由 wanxiang.dict.yaml 与
+#   wanxiang_pro.dict.yaml 导入，因此 Base、T9/T9i（使用 wanxiang 词库）以及 Pro
+#   都能读到这些词条。它是默认导入的核心层，客户端词库管理里不可取消。
 #
 # 维护规则：
-#   * 唯一手工维护位置是 source 分支的 sources/bamboo/wanxiang_bamboo.dict.yaml；
-#     main 中的同名文件是生成物，不要直接修改。
+#   * 唯一手工维护位置是 source 分支的 sources/bamboo/BambooUpdate.dict.yaml；
+#     main 中的 dicts/BambooUpdate.dict.yaml 是生成物，不要直接修改。
 #   * 词条格式：词<TAB>带调或不带调拼音<TAB>权重（权重可省略），UTF-8。
 #     例（仅示意，实际加入时取消注释并确认拼音与词频）：
 #       竹韵	zhú yùn	100
@@ -25,7 +26,7 @@
 #
 # Rime dictionary
 ---
-name: wanxiang_bamboo
+name: BambooUpdate
 version: "0.3.0"
 sort: by_weight
 use_preset_vocabulary: false

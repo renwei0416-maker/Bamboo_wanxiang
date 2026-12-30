@@ -56,13 +56,13 @@
     },
     {
       "path": "NOTICE.md",
-      "size": 6365,
-      "sha256": "23eb10afafa53f36eba77537f64e661dc053027f652a44973682c0fff160afff"
+      "size": 8030,
+      "sha256": "d81a35f59d9f257d9e0cd93607dafadc84c35d5faee2347916180a2515eaa09b"
     },
     {
       "path": "README.md",
-      "size": 7856,
-      "sha256": "4372bf9927c3444e94ace50886dd9ad3db7d187339a4e597ea816100b32b0925"
+      "size": 9467,
+      "sha256": "ac4edd4907f88989c397c73eeebc89885f892bae16bb2a6033c32f7a6194a548"
     },
     {
       "path": "bamboo/chaifen/chaifen_flypy.txt",
@@ -156,8 +156,8 @@
     },
     {
       "path": "bamboo/index.yaml",
-      "size": 6538,
-      "sha256": "6432424a794670312f016c85ac667b15de58edc3614c40802cc8c8682266cdc4"
+      "size": 6577,
+      "sha256": "09be0a7a9ce47b935d44f7fa50a847bce6d39b51ee4bd94d86f630160c26beb5"
     },
     {
       "path": "bamboo/variants/wanxiang-pro/custom/wanxiang_pro.custom.yaml",
@@ -171,8 +171,8 @@
     },
     {
       "path": "bamboo/variants/wanxiang-pro/wanxiang_pro.dict.yaml",
-      "size": 1448,
-      "sha256": "8488e3d22bde72da07e4ba9a3d0bac05027391d5d93422e9ff6a5d47f7c06abf"
+      "size": 1451,
+      "sha256": "2b9a6f5ea780eee588182e5b07807297a41694d1df00993a159f8273c6593fe5"
     },
     {
       "path": "bamboo/variants/wanxiang-pro/wanxiang_pro.schema.yaml",
@@ -228,6 +228,16 @@
       "path": "default.yaml",
       "size": 6443,
       "sha256": "eb44cd7c497c91686285e0cdc2388f75cab659449c532667d5660754c9a81617"
+    },
+    {
+      "path": "dicts/BambooPopular.dict.yaml",
+      "size": 4701391,
+      "sha256": "55400e09a6adb4fade0caa3b01141f1ca2da9e93e68fc5f2efb94f509d3470cc"
+    },
+    {
+      "path": "dicts/BambooUpdate.dict.yaml",
+      "size": 1819,
+      "sha256": "db0d077829fe328495a73f96b882dc5d077aed14906f3fd84210376ffb763b26"
     },
     {
       "path": "dicts/abbrev.dict.yaml",
@@ -561,8 +571,8 @@
     },
     {
       "path": "wanxiang.dict.yaml",
-      "size": 1388,
-      "sha256": "1a006638206176d444cbcfc80baafbe880d30ccc963b6d174aa93d7d624d7d82"
+      "size": 1391,
+      "sha256": "266b207511ddb4b974586afa070b426289314ddf757afa595fa4c40ecb3d64a8"
     },
     {
       "path": "wanxiang.schema.yaml",
@@ -593,11 +603,6 @@
       "path": "wanxiang_algebra.yaml",
       "size": 130561,
       "sha256": "462d51e7bec2685c44fe8afd0b165c57466cfdb9312eeaa2efe1ab1d11ef1708"
-    },
-    {
-      "path": "wanxiang_bamboo.dict.yaml",
-      "size": 1685,
-      "sha256": "9c7ad6136eb1e6695c19143386b4c0952a4aa6ea3784defd03784fa5b610a894"
     },
     {
       "path": "wanxiang_english.dict.yaml",

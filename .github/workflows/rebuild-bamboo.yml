@@ -1,13 +1,14 @@
 name: rebuild-bamboo
 
-# 当 source 分支的 BambooIME 增量词库源文件变化时，重建 main 并双推 GitHub/CNB，
-# 随后由 release-dicts 的 workflow_run 触发滚动 Release 更新第 19 项
-# wanxiang_bamboo.dict.yaml（不触发上游词典同步）。
+# 当 source 分支的 BambooIME 词库源文件（BambooUpdate 增量词库 / BambooPopular 网络新词）
+# 变化时，重建 main 并双推 GitHub/CNB，随后由 release-dicts 的 workflow_run 触发滚动
+# Release 更新这两份资产（不触发上游词典同步）。
 on:
   push:
     branches: [source]
     paths:
-      - "sources/bamboo/wanxiang_bamboo.dict.yaml"
+      - "sources/bamboo/BambooUpdate.dict.yaml"
+      - "sources/bamboo/BambooPopular.dict.yaml"
   workflow_dispatch:
 
 permissions:
@@ -56,7 +57,8 @@ jobs:
           rm -rf "$OUT"
           python tools/build.py main --out "$OUT"
           python tools/build.py verify --main "$OUT" --full
-          test -f "$OUT/wanxiang_bamboo.dict.yaml"
+          test -f "$OUT/dicts/BambooUpdate.dict.yaml"
+          test -f "$OUT/dicts/BambooPopular.dict.yaml"
           echo "OUT=$OUT" >> "$GITHUB_ENV"
 
       - name: Commit rebuilt main and push GitHub + CNB
@@ -73,7 +75,7 @@ jobs:
           cp -a "$OUT/." "$MAIN_WT/"
           git -C "$MAIN_WT" add -A
           if ! git -C "$MAIN_WT" diff --cached --quiet; then
-            git -C "$MAIN_WT" commit -m "build: rebuild main from source (BambooIME 增量词库)"
+            git -C "$MAIN_WT" commit -m "build: rebuild main from source (BambooIME 词库)"
           fi
           MAIN_SHA=$(git -C "$MAIN_WT" rev-parse HEAD)
           SOURCE_SHA=$(git rev-parse HEAD)
