@@ -55,8 +55,9 @@ INDEX_FILE = f"{RESOURCE_DIR}/index.yaml"
 PRO_OVERLAY_DIR = f"{RESOURCE_DIR}/variants/wanxiang-pro"
 SYNC_WORKFLOW_FILE = ".github/workflows/sync-dicts.yml"
 RELEASE_DICTS_WORKFLOW_FILE = ".github/workflows/release-dicts.yml"
+REBUILD_BAMBOO_WORKFLOW_FILE = ".github/workflows/rebuild-bamboo.yml"
 # 仓库自动化文件属于 main 分支，但不属于方案内容：不进清单、zip 与部署结果。
-REPOSITORY_FILES = frozenset({SYNC_WORKFLOW_FILE, RELEASE_DICTS_WORKFLOW_FILE})
+REPOSITORY_FILES = frozenset({SYNC_WORKFLOW_FILE, RELEASE_DICTS_WORKFLOW_FILE, REBUILD_BAMBOO_WORKFLOW_FILE})
 ZIP_DATE_TIME = (2020, 1, 1, 0, 0, 0)
 PRO_DICT_BASES = ("cuoyin", "diming", "duoyin", "jichu", "mingren", "yiren", "zi")
 

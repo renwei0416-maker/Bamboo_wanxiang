@@ -1,6 +1,6 @@
 name: release-dicts
 
-# 发布统一词库清单与 18 份词库到 GitHub / CNB 的滚动 Release（tag: dicts）。
+# 发布统一词库清单与 19 份词库（含 BambooIME 增量词库）到 GitHub / CNB 的滚动 Release（tag: dicts）。
 # 变更资产先删后传，清单最后更新；双端匿名校验通过后清理旧 Release/tag/哈希资产。
 on:
   schedule:
@@ -27,7 +27,7 @@ on:
         default: ""
         type: string
   workflow_run:
-    workflows: ["sync-dicts"]
+    workflows: ["sync-dicts", "rebuild-bamboo"]
     types: [completed]
 
 permissions:

@@ -9,7 +9,8 @@
   python tools/release_dicts.py build-local --main-dir ... --extra-dir ... --out <空目录>
 
 发布目标：GitHub 与 CNB 各一个滚动 Release，固定 tag ``dicts``，固定资产名。
-清单 ``wanxiang-dicts.json`` 统一描述 11 份内置词库与 7 份扩展词库。
+清单 ``wanxiang-dicts.json`` 统一描述 11 份内置词库、7 份扩展词库
+与 1 份 BambooIME 增量词库（``wanxiang_bamboo``，位于方案根目录）。
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ class CleanupError(Exception):
 RELEASE_TAG = "dicts"
 RELEASE_NAME = "Bamboo 万象词库"
 MANIFEST_NAME = "wanxiang-dicts.json"
-MANIFEST_FORMAT = "bamboo.wanxiang.dicts-manifest/1"
+MANIFEST_FORMAT = "bamboo.wanxiang.dicts-manifest/2"
 LICENSE_NAME = "LICENSE"
 NOTICE_NAME = "NOTICE.md"
 LICENSE_ID = "CC-BY-4.0"
@@ -67,8 +68,11 @@ BUILTIN_IDS: Tuple[str, ...] = (
 EXTRA_IDS: Tuple[str, ...] = (
     "fangyan", "huaxue", "shici", "taifeng", "wuzhong", "yaopin", "yixue",
 )
+# BambooIME 自有的增量词库（非上游万象词库），随 main 发布在方案根目录。
+BAMBOO_IDS: Tuple[str, ...] = ("wanxiang_bamboo",)
 BUILTIN_SET = frozenset(BUILTIN_IDS)
 EXTRA_SET = frozenset(EXTRA_IDS)
+BAMBOO_SET = frozenset(BAMBOO_IDS)
 
 # 每个 id 的标题与用途文案（清单 name / purpose）。
 METADATA: Dict[str, Tuple[str, str]] = {
@@ -90,15 +94,17 @@ METADATA: Dict[str, Tuple[str, str]] = {
     "yixue": ("医学", "医学术语词库"),
     "fangyan": ("方言", "方言词汇词库"),
     "taifeng": ("台风", "台风名称词库"),
+    "wanxiang_bamboo": ("BambooIME 增量词库", "BambooIME 自有的增量词条（非上游万象词库）"),
 }
 
 PRO_SAME_AS_BASE = frozenset({"abbrev", "en", "mixed"})
 PRO_ABSENT = frozenset({"t9_abbrev"})
 
-# 清单 entries 顺序：内置按 id 排序，随后扩展按 id 排序。
+# 清单 entries 顺序：内置按 id 排序，随后扩展按 id 排序，最后是 BambooIME 增量词库。
 EXPECTED_ORDER: Tuple[Tuple[str, str], ...] = tuple(
     [(id_, "builtin") for id_ in sorted(BUILTIN_IDS)]
     + [(id_, "extra") for id_ in sorted(EXTRA_IDS)]
+    + [(id_, "bamboo") for id_ in sorted(BAMBOO_IDS)]
 )
 EXPECTED_IDS: Tuple[str, ...] = tuple(id_ for id_, _ in EXPECTED_ORDER)
 EXPECTED_ASSET_NAMES = frozenset(
@@ -234,6 +240,22 @@ def _pro_target(id_: str) -> Optional[str]:
     return f"dicts/{id_}.pro.dict.yaml"
 
 
+def _entry_relpath(id_: str, kind: str) -> str:
+    """词库在清单中的相对方案根目录路径；BambooIME 增量词库位于方案根。"""
+    if kind == "bamboo":
+        return f"{id_}.dict.yaml"
+    return f"dicts/{id_}.dict.yaml"
+
+
+def _entry_targets(id_: str, kind: str) -> dict:
+    """词库在 Base/Pro 目标中的落点。增量词库两端都是方案根的同一份原始文件。"""
+    if kind == "bamboo":
+        rel = f"{id_}.dict.yaml"
+        return {"base": rel, "pro": rel}
+    asset = f"{id_}.dict.yaml"
+    return {"base": f"dicts/{asset}", "pro": _pro_target(id_)}
+
+
 def _entry_for(id_: str, kind: str, data: bytes) -> dict:
     title, purpose = METADATA[id_]
     asset = f"{id_}.dict.yaml"
@@ -242,9 +264,9 @@ def _entry_for(id_: str, kind: str, data: bytes) -> dict:
         "kind": kind,
         "name": title,
         "purpose": purpose,
-        "path": f"dicts/{asset}",
+        "path": _entry_relpath(id_, kind),
         "asset": asset,
-        "targets": {"base": f"dicts/{asset}", "pro": _pro_target(id_)},
+        "targets": _entry_targets(id_, kind),
         "size": len(data),
         "sha256": sha256_hex(data),
         "urls": {
@@ -413,6 +435,10 @@ def load_candidate(
             data = _read_checked_file(
                 main_dir / "dicts" / asset, label=f"main dicts/{asset}", expected_size=None, expected_sha=None, max_bytes=MAX_DICT_BYTES
             )
+        elif kind == "bamboo":
+            data = _read_checked_file(
+                main_dir / asset, label=f"main {asset}", expected_size=None, expected_sha=None, max_bytes=MAX_DICT_BYTES
+            )
         else:
             data = extra_files[id_]
         files[asset] = data
@@ -483,9 +509,9 @@ def _expected_entry(id_: str, kind: str) -> dict:
         "kind": kind,
         "name": title,
         "purpose": purpose,
-        "path": f"dicts/{asset}",
+        "path": _entry_relpath(id_, kind),
         "asset": asset,
-        "targets": {"base": f"dicts/{asset}", "pro": _pro_target(id_)},
+        "targets": _entry_targets(id_, kind),
         "urls": {
             "github": PLATFORMS["github"].asset_url(RELEASE_TAG, asset),
             "cnb": PLATFORMS["cnb"].asset_url(RELEASE_TAG, asset),
@@ -1338,7 +1364,7 @@ def verify_manifest_public(
         raise ReleaseError(f"{key} 清单内容与候选不一致")
     verify_entry_assets(client, key, obj, log=log)
     verify_license_notice(client, key, expected=expected, manifest_obj=obj, log=log)
-    log(f"[{key}] 清单与 18 项词库、LICENSE、NOTICE.md 匿名校验通过")
+    log(f"[{key}] 清单与 {len(EXPECTED_ORDER)} 项词库、LICENSE、NOTICE.md 匿名校验通过")
     return obj
 
 
@@ -1497,10 +1523,11 @@ def _release_body(candidate: Candidate) -> str:
     return (
         "Bamboo 万象词库滚动 Release。\n\n"
         f"- tag：`{RELEASE_TAG}`\n"
-        f"- 资产：11 份内置词库、7 份扩展词库、`{LICENSE_NAME}`、`{NOTICE_NAME}`、`{MANIFEST_NAME}`\n"
+        f"- 资产：11 份内置词库、7 份扩展词库、1 份 BambooIME 增量词库（`wanxiang_bamboo.dict.yaml`）、`{LICENSE_NAME}`、`{NOTICE_NAME}`、`{MANIFEST_NAME}`\n"
         f"- 上游：`{UPSTREAM_REPOSITORY}` `{UPSTREAM_REF}` @ `{candidate.upstream['commit']}`\n"
         f"- 同步时间：`{candidate.upstream['synced_at']}`，许可证：`{LICENSE_ID}`\n\n"
         "资产名为固定普通文件名；清单记录每份词库的 size、sha256 与两端下载地址。"
+        "`wanxiang_bamboo` 是 BambooIME 自有增量词库，随 main 方案根目录一起发布到 Base 与 Pro。"
     )
 
 
@@ -1752,7 +1779,7 @@ def check_dicts(
         if issues:
             raise ReleaseError("旧资源未清理:\n  " + "\n  ".join(issues))
         log("旧资源断言通过：无旧 Release、旧 tag、哈希命名词库或陈旧资产。")
-    log("check 通过：两端 latest 清单、18 项词库、LICENSE、NOTICE.md 均已匿名校验。")
+    log(f"check 通过：两端 latest 清单、{len(EXPECTED_ORDER)} 项词库、LICENSE、NOTICE.md 均已匿名校验。")
 
 
 def cleanup_legacy_command(client: ReleaseClient, *, log: Callable[[str], None] = print) -> List[str]:
@@ -1796,7 +1823,7 @@ def build_local(
     manifest_raw = render_manifest(candidate)
     (out_dir / MANIFEST_NAME).write_bytes(manifest_raw)
     log(f"build-local 完成：{out_dir}")
-    log(f"  资产：18 份词库 + {LICENSE_NAME} + {NOTICE_NAME} + {MANIFEST_NAME}（共 {len(candidate.files) + 1} 项，资产名扁平存放）")
+    log(f"  资产：{len(EXPECTED_ORDER)} 份词库 + {LICENSE_NAME} + {NOTICE_NAME} + {MANIFEST_NAME}（共 {len(candidate.files) + 1} 项，资产名扁平存放）")
     log(f"  manifest sha256={sha256_hex(manifest_raw)}")
     return candidate
 
