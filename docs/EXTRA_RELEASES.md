@@ -1,170 +1,181 @@
-# 扩展词库 Release 与客户端契约
+# 万象词库滚动 Release 与客户端契约
 
-`extra-dicts` 分支的 7 份可选分类词库由 `tools/release_extra.py` 打包为不可变 Release 资产，发布到 GitHub 与 CNB 两个平台的 Releases。`.github/workflows/release-extra.yml` 每日检查一次内容摘要：双端 latest 已等于本地摘要时不创建 Release、不上传资产、不改任何引用；摘要变化时创建新标签的 Release 并更新双端 latest。本文同时是客户端的发现、校验与回退约定。
+GitHub 与 CNB 各维护一个滚动 Release，固定标签 `dicts`，名称「Bamboo 万象词库」，非 draft、非 prerelease；GitHub 侧保持 latest。每个 Release 收录 18 份词库（11 份内置 + 7 份扩展）、`LICENSE`、`NOTICE.md` 与统一清单 `wanxiang-dicts.json`，资产名均为固定普通文件名。旧版带内容摘要的不可变 Release（`extra-dYYYYMMDD-<digest12>`、`<id>-<sha12>.dict.yaml`、`wanxiang-extras.json`）不再生成，由发布器在双端校验通过后清理。
 
-## 输入与产物
+发布工具为 `tools/release_dicts.py`，工作流为 `.github/workflows/release-dicts.yml`。数据来源：内置 11 份取自 `main` 分支 `dicts/`，扩展 7 份取自 `extra-dicts` 分支 `dicts/` 与 `catalog.json`；`source` 分支的 `tools/release_extra.py` 及其测试由本格式取代。
 
-- 输入目录是 `extra-dicts` 分支的导出树（或检出目录）根：`catalog.json`（`bamboo.wanxiang.extra-catalog/1`）、`dicts/<id>.dict.yaml`（7 份）、`LICENSE`、`NOTICE.md`。
-- 词库资产是 `catalog.json` 中对应文件的**原始字节**（不重新压缩、不改换行、不重新编码），文件名为 `<id>-<sha256 前 12 位>.dict.yaml`。客户端可直接用 `HttpClient` 下载后写入 Rime 用户目录的 `dicts/` 子目录。
-- 既有 `sync_dicts.py` 的 `extra-dicts` 分支产物与 `catalog.json` 格式不变；发布过程只读该分支，不回写分支、不改主产品 `src/weasel`。
-- 每个新标签的 Release 资产由三部分组成：本标签新增的词库资产、`LICENSE`、`NOTICE.md`、`catalog.json`、`wanxiang-extras.json`（清单）。未变化的词库资产不重复上传，其 URL 沿用旧标签。
+## 固定地址
 
-## 客户端发现
+| 平台 | 清单（latest） | 固定名资产（tag `dicts`） |
+| --- | --- | --- |
+| GitHub | `https://github.com/renwei0416-maker/Bamboo_wanxiang/releases/latest/download/wanxiang-dicts.json` | `https://github.com/renwei0416-maker/Bamboo_wanxiang/releases/download/dicts/<asset>` |
+| CNB | `https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/latest/download/wanxiang-dicts.json` | `https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/download/dicts/<asset>` |
 
-两个平台各有一个固定 URL 的 latest 清单，匿名 GET 即可，不经过 API，因此不受 API 限流影响：
+`<asset>` 为 18 个 `<id>.dict.yaml`（`abbrev.dict.yaml`、`cuoyin.dict.yaml`、`diming.dict.yaml`、`duoyin.dict.yaml`、`en.dict.yaml`、`jichu.dict.yaml`、`mingren.dict.yaml`、`mixed.dict.yaml`、`t9_abbrev.dict.yaml`、`yiren.dict.yaml`、`zi.dict.yaml`、`fangyan.dict.yaml`、`huaxue.dict.yaml`、`shici.dict.yaml`、`taifeng.dict.yaml`、`wuzhong.dict.yaml`、`yaopin.dict.yaml`、`yixue.dict.yaml`）、`LICENSE`、`NOTICE.md`、`wanxiang-dicts.json`，共 21 个固定名资产。词库资产是上游原始字节，不重新压缩、不改换行、不改编码；`LICENSE` 与 `NOTICE.md` 取自 `main` 分支。清单内的 `urls` 永久为不带查询串的规范地址。
 
-| 平台 | latest 清单 URL |
-| --- | --- |
-| GitHub | `https://github.com/renwei0416-maker/Bamboo_wanxiang/releases/latest/download/wanxiang-extras.json` |
-| CNB | `https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/latest/download/wanxiang-extras.json` |
+## 资产与元数据
 
-读取约定：
+`entries[]` 的 `name` / `purpose` 取发布器内置元数据表（与客户端 `DictsManifest` 的预期一致），非上游文件头解析结果。`kind` 仅 `builtin` 或 `extra`。`path` 固定为 `dicts/<id>.dict.yaml`，`asset` 固定为 `<id>.dict.yaml`，`targets.base` 恒等于 `dicts/<id>.dict.yaml`。`targets.pro` 对 `abbrev`、`en`、`mixed` 与 Base 相同；对 `t9_abbrev` 为 JSON `null`；其余内置与 7 份扩展为 `dicts/<id>.pro.dict.yaml`。
 
-1. 两个 URL 依次或并行 GET；任一成功即解析，两个都失败才视为网络不可用。两个都成功但摘要不同，说明一端尚未完成发布，取摘要与已安装内容不同的一份，或在下次检查时再取；不要用标签字符串大小判断新旧。
-2. 解析 JSON 后校验 `format == "bamboo.wanxiang.extra-manifest/1"`、`tag` 符合 `extra-dYYYYMMDD-<digest 前 12 位>`、`digest` 与 `entries` 重算结果一致。
-3. 以 `digest` 判断内容是否变化：`digest` 等于已安装清单的 `digest` 时不下载。`generated_at`、`upstream.synced_at`、`tag` 只用于展示或日志，不参与新旧判断。
-4. 需要更新时逐个 `entry` 下载：`entry.urls.github` 与 `entry.urls.cnb` 指向同一资产，可任选其一或失败后切换另一平台。下载完成后校验字节数等于 `entry.size`、SHA-256 等于 `entry.sha256`，两者都通过后才替换本地文件；替换前写入临时文件，全部资产就绪后整体切换并原子替换本地清单。
-5. 已安装且 `sha256` 相同的词库可跳过下载；`entry.path` 是 `extra-dicts` 树内相对路径（`dicts/<id>.dict.yaml`），客户端落盘位置由宿主决定。
-6. 下载的 `LICENSE`、`NOTICE.md` 与词库一同保留；许可为 CC BY 4.0。
+| id | kind | name | purpose | targets.pro |
+| --- | --- | --- | --- | --- |
+| abbrev | builtin | 简码 | 词组简写词库 | `dicts/abbrev.dict.yaml` |
+| cuoyin | builtin | 错音错字 | 错音错字对照表 | `dicts/cuoyin.pro.dict.yaml` |
+| diming | builtin | 地名 | 行政区划与地名 | `dicts/diming.pro.dict.yaml` |
+| duoyin | builtin | 多音 | 多音字兼容词库 | `dicts/duoyin.pro.dict.yaml` |
+| en | builtin | 英文 | 英文词汇 | `dicts/en.dict.yaml` |
+| jichu | builtin | 基础词库 | 基础词库 | `dicts/jichu.pro.dict.yaml` |
+| mingren | builtin | 名人 | 历史人物、学者、作家等 | `dicts/mingren.pro.dict.yaml` |
+| mixed | builtin | 混合 | 中英混合词汇 | `dicts/mixed.dict.yaml` |
+| t9_abbrev | builtin | T9 简码 | T9 输入用简码库 | `null` |
+| yiren | builtin | 艺人 | 艺人词库 | `dicts/yiren.pro.dict.yaml` |
+| zi | builtin | 字词 | 基础字词 | `dicts/zi.pro.dict.yaml` |
+| fangyan | extra | 方言 | 方言词汇词库 | `dicts/fangyan.pro.dict.yaml` |
+| huaxue | extra | 化学 | 化学名词词库 | `dicts/huaxue.pro.dict.yaml` |
+| shici | extra | 诗词 | 诗词曲赋词库 | `dicts/shici.pro.dict.yaml` |
+| taifeng | extra | 台风 | 台风名称词库 | `dicts/taifeng.pro.dict.yaml` |
+| wuzhong | extra | 物种 | 动植物物种词库 | `dicts/wuzhong.pro.dict.yaml` |
+| yaopin | extra | 药品 | 药品名称词库 | `dicts/yaopin.pro.dict.yaml` |
+| yixue | extra | 医学 | 医学术语词库 | `dicts/yixue.pro.dict.yaml` |
 
 ## 清单格式
 
-UTF-8 无 BOM、LF 结尾、两空格缩进、`ensure_ascii=False`。顶层与条目字段固定，不新增、不改名：
+编码为 UTF-8 无 BOM、LF 换行、两空格缩进、`ensure_ascii=False`、末尾换行（结尾一个 `\n`）。示例：
 
 ```json
 {
-  "format": "bamboo.wanxiang.extra-manifest/1",
-  "digest": "<64 位小写十六进制>",
-  "tag": "extra-d20261230-<digest 前 12 位>",
+  "format": "bamboo.wanxiang.dicts-manifest/1",
+  "release": "dicts",
   "generated_at": "2026-12-30T04:17:05Z",
   "license": "CC-BY-4.0",
   "upstream": {
     "repository": "amzxyz/rime-wanxiang-data",
     "ref": "wanxiang",
-    "commit": "<catalog.upstream_commit>",
-    "synced_at": "<catalog.synced_at>"
+    "commit": "<40 位小写十六进制>",
+    "synced_at": "2026-12-29T12:39:46Z"
   },
+  "source_commit": "<可选，40 位小写十六进制>",
   "entries": [
     {
-      "id": "shici",
-      "name": "<catalog 中该 id 的 name>",
-      "path": "dicts/shici.dict.yaml",
-      "size": 16425179,
+      "id": "abbrev",
+      "kind": "builtin",
+      "name": "简码",
+      "purpose": "词组简写词库",
+      "path": "dicts/abbrev.dict.yaml",
+      "asset": "abbrev.dict.yaml",
+      "targets": {
+        "base": "dicts/abbrev.dict.yaml",
+        "pro": "dicts/abbrev.dict.yaml"
+      },
+      "size": 123456,
       "sha256": "<64 位小写十六进制>",
-      "asset": "shici-<sha256 前 12 位>.dict.yaml",
       "urls": {
-        "github": "https://github.com/renwei0416-maker/Bamboo_wanxiang/releases/download/<tag>/<asset>",
-        "cnb": "https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/download/<tag>/<asset>"
+        "github": "https://github.com/renwei0416-maker/Bamboo_wanxiang/releases/download/dicts/abbrev.dict.yaml",
+        "cnb": "https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/download/dicts/abbrev.dict.yaml"
       }
     }
   ]
 }
 ```
 
-字段说明：
+字段约定：
 
-| 字段 | 类型 | 约束 |
-| --- | --- | --- |
-| `format` | string | 固定 `bamboo.wanxiang.extra-manifest/1` |
-| `digest` | string | 64 位小写十六进制；只由 `entries` 的摘要字段决定 |
-| `tag` | string | `extra-dYYYYMMDD-<digest[0:12]>`；后 12 位必须等于 `digest` 前 12 位 |
-| `generated_at` | string | UTC RFC 3339，`YYYY-MM-DDTHH:MM:SSZ`；不入摘要 |
-| `license` | string | 来自 catalog，当前 `CC-BY-4.0` |
-| `upstream.repository` | string | 来自 catalog 的 `upstream_repository`，当前 `amzxyz/rime-wanxiang-data` |
-| `upstream.ref` | string | 来自 catalog 的 `ref`，当前 `wanxiang` |
-| `upstream.commit` | string | 来自 catalog 的 `upstream_commit`，不入摘要 |
-| `upstream.synced_at` | string | 来自 catalog 的 `synced_at`，不入摘要 |
-| `entries` | array | 恰好 7 项，按 `id` 升序（码点序）；每项字段与下同 |
-| `entries[].id` | string | `shici`/`wuzhong`/`huaxue`/`yaopin`/`yixue`/`fangyan`/`taifeng` 之一，唯一 |
-| `entries[].name` | string | 等于 catalog 中同 id 的 `name` |
-| `entries[].path` | string | 固定 `dicts/<id>.dict.yaml` |
-| `entries[].size` | number | 资产字节数 |
-| `entries[].sha256` | string | 资产字节的 SHA-256，小写十六进制 |
-| `entries[].asset` | string | `<id>-<sha256 前 12 位>.dict.yaml` |
-| `entries[].urls.github` | string | GitHub Release 资产绝对 URL（`/releases/download/<资产标签>/<asset>`） |
-| `entries[].urls.cnb` | string | CNB Release 资产绝对 URL（`/-/releases/download/<资产标签>/<asset>`） |
+- 顶层字段顺序为 `format`、`release`、`generated_at`、`license`、`upstream`、可选的 `source_commit`、`entries`。`format` 恒为 `bamboo.wanxiang.dicts-manifest/1`；`release` 恒为 `dicts`；`license` 恒为 `CC-BY-4.0`。
+- `generated_at` 为 UTC RFC3339 秒精度：`YYYY-MM-DDTHH:MM:SSZ`。清单内容变化触发更新时取发布时刻；候选内容与已发布清单除 `generated_at`（及 `source_commit`）外完全相同时，保留已发布清单字节，不改写。
+- `upstream.repository` 恒为 `amzxyz/rime-wanxiang-data`，`upstream.ref` 恒为 `wanxiang`；`commit` 与 `synced_at` 取自 `extra-dicts` 的 `catalog.json`（字段 `upstream_commit`、`synced_at`）。发布器另以 `main` 的 `README.md` 「内置词库快照」行的 commit 与日期对照，日期与 `synced_at` 的 UTC 日期部分比较，任一不一致即中止候选构造。
+- `source_commit` 为可选字段，值取 `--target-commit`。发布工作流传入 `main` 导出提交；本地 `publish` 未传该参数时取 `extra-dicts` 导出目录的 `HEAD`。该字段仅作记录，不参与一致性比较。
+- `entries` 恰为 18 项，顺序为内置 11 项按 id 升序、随后扩展 7 项按 id 升序（分组排序）。每项字段顺序为 `id`、`kind`、`name`、`purpose`、`path`、`asset`、`targets`（`base`、`pro`）、`size`、`sha256`、`urls`（`github`、`cnb`）。`size` 为字节数，`sha256` 为小写 64 位十六进制，两者按实际资产字节计算并逐字节核对。
+- 清单不包含 `digest`、`tag` 字段。客户端校验忽略未知扩展字段；`format`、`release`、`license`、`upstream` 与 `entries` 为契约字段。
 
-`entry.urls` 中的 `<资产标签>` 可以早于清单的 `tag`：未变化词库沿用首次发布它的不可变 Release。清单本身的标签与资产标签一致。`urls` 只允许 `github`、`cnb` 两个键。
+## 发布语义
 
-### 内容摘要（digest）的精确算法
+候选校验先于任何远端写入。硬编码白名单：内置 `abbrev`、`cuoyin`、`diming`、`duoyin`、`en`、`jichu`、`mingren`、`mixed`、`t9_abbrev`、`yiren`、`zi`；扩展 `fangyan`、`huaxue`、`shici`、`taifeng`、`wuzhong`、`yaopin`、`yixue`。id 缺失、重复、多出或白名单外均报错；`main/dicts` 与 `extra-dicts/dicts` 不得出现白名单外的词库文件。18 份词库须非空且不超过 160 MiB（`167772160` 字节）。扩展文件大小与 SHA-256 与 `catalog.json` 的 `size`/`sha256` 逐字节核对；内置文件由实际字节计算。路径仅接受 `dicts/<id>.dict.yaml`；`main` 与 `extra-dicts` 的 `LICENSE`、`NOTICE.md` 须存在且非空，`catalog.json` 的 `format`、`ref`、`license`、`upstream_repository`、`upstream_commit`、`synced_at` 须合法。
 
-`digest` 是下列 `core` JSON 数组 UTF-8 序列化结果的 SHA-256，小写十六进制，64 字符：
+对每个平台逐资产处理 20 个非清单文件（18 词库 + `LICENSE` + `NOTICE.md`）：
 
-```python
-keys = ("id", "name", "path", "size", "sha256")
-core = [
-    {key: entry[key] for key in keys}
-    for entry in sorted(entries, key=lambda item: item["id"])
-]
-canonical = json.dumps(core, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-```
+| 远端同名资产状态 | 动作 |
+| --- | --- |
+| 存在且 SHA-256 等于候选字节 | `skip`，不上传、不删除 |
+| 存在但 SHA-256 不一致 | `replace`，先删除全部同名旧资产，再上传候选字节 |
+| 不存在 | `upload` |
 
-字节级约定：
+清单动作：远端 `dicts` Release 的发布清单与候选在忽略 `generated_at`、`source_commit` 后语义相同则 `noop`，保留远端字节；否则在全部资产就绪且逐项匿名回读通过后，删除同名旧清单资产并上传新清单（动作 `manifest`）。两端清单仅 `generated_at`（或 `source_commit`）不同而内容一致时视作一致，不互相覆盖。
 
-- 数组按 `id` 码点升序；每个对象只含 `id`、`name`、`path`、`size`、`sha256` 五个键，`sort_keys=True` 后键顺序为 `id,name,path,sha256,size`。
-- 紧凑分隔符 `,` 与 `:`，无空格；无 BOM；**末尾没有换行**。
-- 非 ASCII 字符按 UTF-8 原字符输出，不转成 `\uXXXX`；`/` 不转义；`"`、`\` 与控制字符按 Python `json.dumps(..., ensure_ascii=False)` 规则转义（`\b \f \n \r \t`，其余 `< 0x20` 为小写 `\u00xx`）；U+2028、U+2029 原样输出。
-- 实现位置：`tools/release_extra.py` 的 `compute_digest()`（`build_manifest()` 用同一算法并经 `parse_manifest()` 复核）。C# 侧可用 `Utf8JsonWriter` 手写五个字段并关闭默认的非 ASCII 转义（或按上面的规则直接拼接），对 `byte[]` 计算 SHA-256，不要先经 `JsonSerializer` 的默认编码器。
-- `generated_at`、`tag`、`license`、`upstream.*`、`asset`、`urls` 均不参与摘要。仅 `name` 变化或仅词库内容变化都会改变摘要。
+滚动 Release 不存在时按需创建（标签 `dicts`、名称「Bamboo 万象词库」、非 draft、非 prerelease、GitHub `make_latest`）。全部资产在两端均为 `skip` 且清单为 `noop`、同时不存在遗留旧资源时，发布为 no-op：不建 Release、不删资产、不改清单。`--dry-run` 只读：打印每端每项的 `skip`/`replace`/`upload`/`manifest`/`noop` 计划，不执行任何写操作。
 
-## 不可变与幂等规则
+上传顺序：先全部词库与 `LICENSE`/`NOTICE.md`，再更新清单。变更资产在清单更新前执行带 `?v=<sha256 前 16 位>` 的匿名 GET 回读校验大小与 SHA-256，失败则中止清单更新。中途失败后，已删除的同名资产可能缺失至重跑补齐；旧清单可能仍指向同名但已替换的词库，客户端按清单 `size`/`sha256` 校验失败并退避重试，后续发布补齐。清单上传失败时，发布器尝试恢复旧清单字节并报错退出。重跑只修复缺失、错误或语义过期的项，不重建不变资产。
 
-- 标签格式固定为 `extra-dYYYYMMDD-<digest 前 12 位>`；日期默认取发布时的 Asia/Shanghai 日期，`--date YYYYMMDD` 可覆盖；修复滞后端时沿用健康端清单的标签，不创建新标签。
-- 发布决策只看两端 `latest` 清单的 `digest` 与本地摘要：
+## 发布后校验与清理
 
-| 本地摘要 vs 双端 latest | 动作 | 写入 |
-| --- | --- | --- |
-| 两端都相等 | `unchanged` | 无（只有匿名/只读 GET） |
-| 仅一端相等 | `repaired`（`--dry-run` 为 `would-repair`） | 只在滞后端补齐健康端标签的 Release：缺失的清单、标签元数据、被当前清单引用的历史资产；不新建标签 |
-| 两端都不相等 | `published`（`--dry-run` 为 `would-publish`），模式 `delta` 或 `full-resync` | 新建本地标签的 Release；双端 latest 更新到该标签 |
-| 两端都没有清单 | `published`，模式 `full`（首次发布/历史回填） | 新建首个标签的 Release，7 份词库与三份说明/目录文件全部上传 |
+正式发布后，`publish` 自动执行双端匿名校验；`check` 子命令可独立重跑。校验内容：
 
-- `delta`：两端 latest 标签与摘要一致时，以该清单为旧版本；`id/name/path/size/sha256` 全同的条目保留旧 URL，只把新增或变化的词库上传到新标签。旧 Release 不改不删。
-- `full-resync`：两端 latest 不一致但没有一端等于本地摘要时，不复用旧 URL，全部 7 份词库上传到新标签。
-- 已存在同标签 Release 时：先读取该标签的 `wanxiang-extras.json`，与本次应发布清单逐字节比较；不一致直接失败，不上传任何资产。已有资产同名时只校验大小与 SHA-256，一致则视为已存在，不一致则失败；任何路径都不覆盖、不删除、不改写已发布资产的字节。
-- 发布途中失败（例如 GitHub 成功、CNB 失败）后，同一内容重跑：健康端 latest 已是本地摘要，进入 `repaired`，在另一端补齐同一标签、补传缺失资产并更新 latest；不需要也不产生新标签。
-- 另一端补齐历史资产时，若某资产所在的历史标签在该端不存在，则在该端创建只承载该资产的历史标签 Release（清单不写入该历史标签，仅写入本次要修复的标签），随后补齐当前标签清单。
-- 发布后匿名重读双端 latest 清单并核对 `digest`（带退避重试），不一致时退出码非 0 并提示重跑补齐。
-- 工作流层并发由 `concurrency: group: release-extra` + `cancel-in-progress: false` 串行化；工具层对并发产生的同名资产/清单再按上述校验规则处理，不覆盖已有内容。
+- latest 清单 URL 追加 `?t=<毫秒 Unix 时间戳>`，以匿名（无 `Authorization`）GET 获取，附 `Cache-Control: no-cache` 与 `Pragma: no-cache`，重试退避后解析并校验完整清单结构、18 项字段、URL 规范形式、`release == "dicts"`、上游元数据与 UTF-8/LF 规范字节。
+- 按清单每个条目的 `urls.github` / `urls.cnb` 追加 `?v=<sha256 前 16 位>` 匿名 GET，逐项比对真实字节的 `size` 与 `sha256`（不信任响应头）。`LICENSE`、`NOTICE.md` 以同一 tag 的固定名 URL 回读校验。
+- GitHub `releases/latest` 的标签须为 `dicts`，tag 指向的发布清单与 latest 清单语义一致。
+- `check --main-dir <main> --extra-dir <extra>` 将两端清单与本地候选做语义对照（忽略 `generated_at`、`source_commit`）。`check --legacy-clean` 只断言旧资源已清理，不执行删除。
 
-## 工作流与操作
+双端校验全部通过后（且非 dry-run），在 GitHub 与 CNB 分别清理：
 
-`.github/workflows/release-extra.yml`：
+1. 除 `dicts` 外的全部 Release（尤其旧标签 `extra-dYYYYMMDD-<digest12>`、带哈希资产名的 Release），先逐项打印清单再删除 Release 与其 git tag/ref。
+2. `dicts` Release 内名称不在 18 个 `<id>.dict.yaml`、`LICENSE`、`NOTICE.md`、`wanxiang-dicts.json` 集合内的陈旧资产（含旧 `-<sha12>` 命名、旧 `wanxiang-extras.json`、残留 `.sha256` 文件）。
+3. 两端遗留的旧标签引用：匹配 `^extra-d\d{8}-[0-9a-f]{12}$`、旧 `dicts-rolling` 标签或 `extra-d` 前缀的孤立 tag/ref。
 
-- `schedule`：`17 20 * * *`（UTC，即 Asia/Shanghai 04:17），晚于 03:43 的 `sync-dicts.yml`；`workflow_dispatch` 可手动触发，输入 `date`（标签日期，留空用当天）、`extra_ref`（`extra-dicts` 的引用，留空用 `origin/extra-dicts`）、`dry_run`（`true` 只打印计划）。
-- 步骤：检出 `source` → 导出 `extra-dicts` 提交到临时目录并记录 `EXTRA_COMMIT` → 运行全部单元测试 → 以 `GITHUB_TOKEN`（`permissions: contents: write`）与 `secrets.CNB_TOKEN` 调用 `release_extra.py publish --target-commit <EXTRA_COMMIT>` → 非 dry-run 再运行 `check`。
-- 需要的 Secret：`CNB_TOKEN`，对 `renwei.co/Bamboo_wanxiang` 有写权限（发布 Release、上传资产、设置 latest）；GitHub 侧用 Actions 内置 `GITHUB_TOKEN`。读公开清单与 Release 不需要任何令牌。
-- 仓库首次启用时，工作流会自动创建两个平台的第一个 Release（`full` 模式），无需预先建标签或 Release。
+清理失败不影响已完成的新发布校验结论：`publish` 在新发布通过校验后报告「旧资源清理未完成」并以退出码 2 结束，重跑 `cleanup-legacy --yes` 可补齐（执行前再次确认滚动 Release 有效）。`check --legacy-clean` 退出码 1 表示仍存在旧资源。清理动作全部在两端新发布校验通过之后发生，且在 `--dry-run` 下不会执行。
 
-本地命令（在 `source` 分支根目录，Python 3.9+ 仅标准库）：
+## 缓存行为与防缓存约定
+
+客户端在读取清单时对 URL 追加 `?t=<unix ticks>`，读取资产时追加 `?v=<sha256 前 16 位>`（完整哈希亦可接受），并附 `Cache-Control: no-cache`（等价 `Pragma: no-cache`）。查询参数只用于绕过中间缓存，不改变清单内保存的规范 URL。
+
+对旧版 Release 的只读探测（HEAD/GET，仅现存旧标签与资产）结论：
+
+- GitHub：固定 URL 返回 `302`，`cache-control: no-cache`；`Location` 指向 `release-assets.githubusercontent.com` 的带签名临时地址或 `releases/download/<tag>/...`，再 `302` 到最终资产；`?t=` / `?v=` 查询串在 `Location` 中丢失，最终签名地址不携带自定义查询参数。
+- CNB：固定 URL 返回 `302`，`cache-control: no-cache`；`Location` 指向 `asset.cnb.cool/assets/t/<token>` 的临时地址；查询串同样不转发至最终地址。旧哈希资产通过 `https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/download/<tag>/<asset>` 可达，302 跳转后 200。
+- 两端固定名入口的 302 均声明不缓存且每跳由平台重新签名；查询参数无法到达签名资产源，因而 URL 上的防缓存变量的实际效果限于入口跳转。可写探测（同固定名覆盖后立即匿名回读）在本地假平台上覆盖；真实平台的同名覆盖刷新行为在首次真实发布前无法只读验证。
+
+发布器对每次上传/替换后的资产与清单更新后的全量条目执行带 `?v=` / `?t=` 的匿名 GET 回读（重试退避），在确认返回新字节前不推进清单；若平台 CDN 在重试后仍返回旧字节，发布失败退出而不把清单指向错误内容。真实发布后的 `check` 结果记录实际行为；内容寻址资产名与滚动固定名要求冲突，因此当前设计保持固定名，不自动切换为哈希资产名。
+
+## 命令与工作流
 
 ```powershell
-# 导出 extra-dicts 树到临时目录（示例）
-git archive origin/extra-dicts -o build\tmp\extra-dicts.tar   # 或使用单独 worktree；目录需含 catalog.json、dicts/、LICENSE、NOTICE.md
+# 离线生成扁平资产目录 + 清单（供客户端夹具与本地 HTTP 使用）
+python tools\release_dicts.py build-local --main-dir build\tmp\main --extra-dir build\tmp\extra-dicts --out build\tmp\dicts-out
 
-# 离线打包校验：输出目录为空或不存在
-python tools\release_extra.py build --extra-dir build\tmp\extra-dicts --out build\tmp\extra-out --date 20261230
+# 只读计划（不写远端）
+python tools\release_dicts.py publish --main-dir build\tmp\main --extra-dir build\tmp\extra-dicts --dry-run
 
-# 只读检查两端 latest 与本地摘要；不一致时退出码 1
-python tools\release_extra.py check --extra-dir build\tmp\extra-dicts
+# 正式发布（需 GITHUB_TOKEN 与 CNB_TOKEN；发布器不打印令牌）
+python tools\release_dicts.py publish --main-dir build\tmp\main --extra-dir build\tmp\extra-dicts --target-commit <main commit>
 
-# 只读打印发布计划（不要求写令牌，不写入任何资源）
-python tools\release_extra.py publish --extra-dir build\tmp\extra-dicts --dry-run
+# 匿名校验（--legacy-clean 额外断言旧资源清理完成）
+python tools\release_dicts.py check --main-dir build\tmp\main --extra-dir build\tmp\extra-dicts --legacy-clean
 
-# 真实发布（需要 GITHUB_TOKEN、CNB_TOKEN）
-python tools\release_extra.py publish --extra-dir build\tmp\extra-dicts --target-commit <40 位提交哈希>
+# 清理失败后的显式重跑（执行前复验滚动 Release）
+python tools\release_dicts.py cleanup-legacy --yes
+
+# 测试
+python -m unittest discover -s tools/tests -v
 ```
 
-`--generated-at` 固定 `generated_at`（测试/复现）；`--target-commit` 固定 Release 的 `target_commitish`，工作流传入导出的 `extra-dicts` 提交哈希。`build` 输出标签、摘要与每个文件的字节数、SHA-256；`publish` 输出 `state`、`tag`、`digest` 与两端动作。
+`publish` 在候选校验失败、清单/资产校验不一致、缺少令牌时退出码 1；新发布成功但清理未完成时退出码 2；`cleanup-legacy` 未带 `--yes` 时退出码 1。`--target-commit` 为 40 位小写十六进制，`--generated-at` 可固定清单时间戳（测试/重现用）。`check` 接受 `--target-commit` 与目录参数以兼容工作流，不执行写入。令牌来源：`GITHUB_TOKEN` 环境变量或 `gh auth token`；`CNB_TOKEN` 环境变量（对 `renwei.co/Bamboo_wanxiang` 有写权限，经 `Authorization: Bearer` 或旧代码已验证的 HTTP 头字段传递）。日志与异常不输出令牌。
 
-## 回滚与旧版本可用性
+工作流 `.github/workflows/release-dicts.yml` 触发条件：每日 UTC 20:17（Asia/Shanghai 04:17，位于 19:43 UTC 的 `sync-dicts` 之后）`schedule`；`workflow_dispatch`（输入 `dry_run=true|false`、`main_ref`、`extra_ref`）；`sync-dicts` 成功完成后的 `workflow_run`。步骤：检出 `source`；拉取 `origin/main` 与 `origin/extra-dicts` 并以 `git archive` 解到临时目录（不污染工作树）；运行 `python -m unittest discover -s tools/tests -v`；`publish ... --target-commit <main commit> [--dry-run]`；正式发布后执行 `check --legacy-clean --main-dir ... --extra-dir ...`。权限 `contents: write`，concurrency 组 `release-dicts`（不取消进行中的发布），令牌取 `secrets.GITHUB_TOKEN` 与 `secrets.CNB_TOKEN`。`sync-dicts` 成功后的自动触发复用同一工作流；旧 `.github/workflows/release-extra.yml` 已删除。
 
-- 工具从不删除或编辑 Release/资产。历史标签下已发布的词库与 `wanxiang-extras.json` 长期可按标签 URL 取回：`https://github.com/renwei0416-maker/Bamboo_wanxiang/releases/download/<旧标签>/wanxiang-extras.json` 与 `https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/download/<旧标签>/wanxiang-extras.json`。客户端可保存已安装清单的 `tag`，回退时按上述 URL 取旧清单，再按旧清单的 `entry.urls` 与 `sha256` 下载，不需要任何令牌。
-- `latest` 指针不做自动回滚：发布器每次都把两端 latest 收敛到 `extra-dicts` 当前内容的摘要。若新内容有误，将 `extra-dicts` 的数据恢复为上一版本（新提交）后，下一次运行看到两端 latest 都不等于恢复后的摘要，会创建当天日期的新标签（摘要前缀与旧版本相同）并重新上传恢复后的资产，latest 随之指回旧摘要；客户端按摘要比较即可回到旧内容。此路径会产生一个新的 Release 标签，属于正常发布，不改写历史标签。
-- 同一天内重复发布已被旧标签占用的摘要时，由于 `generated_at` 不同导致清单字节不同，工具会拒绝并保持旧标签不变；需要新的标签日期（`date` 输入或默认的次日运行）。
-- 手动将某个旧 Release 重新标记为 latest 会使该端摘要与当前数据不一致，下一次计划运行会补齐当前摘要的新标签；这种手工操作不属于支持的回滚路径。
+## API 端点
 
-## 本地验证边界
+GitHub（REST，`Authorization: Bearer`/`token`，根 `https://api.github.com/repos/renwei0416-maker/Bamboo_wanxiang`）：
 
-`python -m unittest tools.tests.test_release_extra -v` 以本地伪 Release 服务覆盖：离线构建与摘要契约、打包拒绝被篡改的源数据、首次发布与无变化不重发、部分失败后的同标签补齐与历史资产复制、变化词库的增量发布与旧 URL 复用、双端 latest 不同后的全量重同步、同名资产/清单不被覆盖、并发创建同名资源的校验路径、CNB 上传三步与鉴权头、工作流契约。真实 GitHub/CNB 的令牌权限、API 限流、Actions 调度延迟与网络可达性无法在本地验证，首次启用时以 dry-run 和一次手工 `workflow_dispatch` 的结果为准。
+- `GET /releases/tags/dicts`、`GET /releases/latest`、`GET /releases?per_page=100&page=N`、`POST /releases`（创建）、`PATCH /releases/{id}`（如置 latest/状态）、`DELETE /releases/{id}`。
+- 上传：`POST https://uploads.github.com/repos/renwei0416-maker/Bamboo_wanxiang/releases/{release_id}/assets?name=<asset>`，`Content-Type: application/octet-stream`；删除资产：`DELETE /releases/assets/{asset_id}`。
+- tag：`GET /git/matching-refs/tags/?per_page=100&page=N`，`DELETE /git/refs/tags/{tag}`。
+
+CNB（OpenAPI，根 `https://api.cnb.cool/renwei.co/Bamboo_wanxiang`，`Authorization: Bearer <CNB_TOKEN>`）：
+
+- `GET /-/releases/tags/dicts`、`GET /-/releases?page=N&page_size=100`、`POST /-/releases`、`DELETE /-/releases/{id}`。
+- 资产上传沿用旧 `release_extra.py` 已验证的三步：`POST /-/releases/{release_id}/asset-upload-url`（`name`、`size` 等）→ 向返回的上传地址 `PUT` 字节 → 校验/确认资产记录；删除资产 `DELETE /-/releases/{release_id}/assets/{asset_id}`。
+- tag：`GET /-/git/tags?page=N&page_size=100`，`DELETE /-/git/tags/{tag}`。
+
+发布器客户端封装位于 `tools/release_dicts.py` 的 `ReleaseClient` / `Platform`，公开清单与资产读取一律匿名（不附令牌）；环境变量缺失或令牌校验失败时报错，异常文本不含令牌值。
+
+## 测试覆盖
+
+`tools/tests/test_release_dicts.py` 使用内存假 GitHub/CNB 平台覆盖：18 项清单字段、分组顺序与普通资产名；每文件 `size`/`sha256`；无变化 no-op；单端/双端滞后补齐；仅变更项替换（旧同名资产先删后传、不生成哈希资产名）；清单 `generated_at` 稳定（仅时间戳差异不改写）；缺资产与损坏资产修复；上传中途失败后重跑成功；旧 Release/tag/哈希资产清理仅在新发布双端校验后发生；dry-run 零写入；候选校验失败（id 缺失/多出/重复、size、sha、路径穿越、超限、LICENSE/NOTICE 缺失、白名单外文件）；URL 格式；匿名校验带查询参数与 `Cache-Control: no-cache`。

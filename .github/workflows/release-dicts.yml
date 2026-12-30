@@ -1,0 +1,124 @@
+name: release-dicts
+
+# 发布统一词库清单与 18 份词库到 GitHub / CNB 的滚动 Release（tag: dicts）。
+# 变更资产先删后传，清单最后更新；双端匿名校验通过后清理旧 Release/tag/哈希资产。
+on:
+  schedule:
+    # 每日 04:17 Asia/Shanghai（UTC 20:17），位于 03:43 的同步任务之后。
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "为 true 时只打印发布计划，不写 Releases"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      main_ref:
+        description: "main 的提交或引用；留空使用 origin/main"
+        required: false
+        default: ""
+        type: string
+      extra_ref:
+        description: "extra-dicts 的提交或引用；留空使用 origin/extra-dicts"
+        required: false
+        default: ""
+        type: string
+  workflow_run:
+    workflows: ["sync-dicts"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-dicts
+  cancel-in-progress: false
+
+jobs:
+  release-dicts:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MAIN_DIR: ${{ runner.temp }}/bamboo-main-dicts
+      EXTRA_DIR: ${{ runner.temp }}/bamboo-extra-dicts
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch main and extra-dicts and export to temporary directories
+        shell: bash
+        env:
+          MAIN_REF_INPUT: ${{ inputs.main_ref }}
+          EXTRA_REF_INPUT: ${{ inputs.extra_ref }}
+        run: |
+          set -euo pipefail
+          git fetch origin \
+            "+refs/heads/main:refs/remotes/origin/main" \
+            "+refs/heads/extra-dicts:refs/remotes/origin/extra-dicts"
+          MAIN_COMMIT="$(git rev-parse --verify "origin/main^{commit}")"
+          EXTRA_COMMIT="$(git rev-parse --verify "origin/extra-dicts^{commit}")"
+          if [ -n "$MAIN_REF_INPUT" ]; then
+            MAIN_COMMIT="$(git rev-parse --verify "${MAIN_REF_INPUT}^{commit}")"
+          fi
+          if [ -n "$EXTRA_REF_INPUT" ]; then
+            EXTRA_COMMIT="$(git rev-parse --verify "${EXTRA_REF_INPUT}^{commit}")"
+          fi
+          rm -rf "$MAIN_DIR" "$EXTRA_DIR"
+          mkdir -p "$MAIN_DIR" "$EXTRA_DIR"
+          git archive "$MAIN_COMMIT" | tar -x -C "$MAIN_DIR"
+          git archive "$EXTRA_COMMIT" | tar -x -C "$EXTRA_DIR"
+          test -f "$MAIN_DIR/LICENSE"
+          test -f "$MAIN_DIR/NOTICE.md"
+          test -f "$MAIN_DIR/dicts/zi.dict.yaml"
+          test -f "$EXTRA_DIR/catalog.json"
+          echo "MAIN_COMMIT=$MAIN_COMMIT" >> "$GITHUB_ENV"
+          echo "EXTRA_COMMIT=$EXTRA_COMMIT" >> "$GITHUB_ENV"
+          echo "main $MAIN_COMMIT -> $MAIN_DIR"
+          echo "extra-dicts $EXTRA_COMMIT -> $EXTRA_DIR"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tools/tests -v
+
+      - name: Publish (dry run)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == 'true' }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python tools/release_dicts.py publish \
+            --main-dir "$MAIN_DIR" \
+            --extra-dir "$EXTRA_DIR" \
+            --target-commit "$MAIN_COMMIT" \
+            --dry-run
+
+      - name: Publish then verify
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run == 'true') }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python tools/release_dicts.py publish \
+            --main-dir "$MAIN_DIR" \
+            --extra-dir "$EXTRA_DIR" \
+            --target-commit "$MAIN_COMMIT"
+          python tools/release_dicts.py check \
+            --legacy-clean \
+            --main-dir "$MAIN_DIR" \
+            --extra-dir "$EXTRA_DIR"

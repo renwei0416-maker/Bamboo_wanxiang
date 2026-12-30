@@ -9,7 +9,7 @@ BambooIME 自有的万象拼音数据仓库。**`main` 分支（或由其打出�
 - `main` 根目录直接是万象 Base 方案（不套 `bundle/`、不套覆盖包）：96 个方案运行时文件，包含 `wanxiang.schema.yaml`、`wanxiang.dict.yaml`、T9/T9i、全部 lua/opencc 资源，以及 BambooIME 增量词库 `wanxiang_bamboo.dict.yaml`。
 - main 在 `bamboo/` 提供 `index.yaml`、`codes/<aux>.yaml`（9 套辅助码明文规范源，**不预注入**）、`chaifen/chaifen_<aux>.txt`（9 份拆分表）与 `variants/wanxiang-pro/`（4 份 Pro 模板）；`manifest.json` 仍在根。这样不占用 Rime 根命名空间。
 - 两个部署目标：`wanxiang-base`（根目录 Base，96 文件）与 `wanxiang-pro`（+`--aux <aux>`：公共文件 + Pro 模板 + 部署时生成的 7 个 `.pro.dict.yaml` + 把所选拆表放到 `lua/data/chaifen.txt`，共 84 文件）。
-- 上游 11 份内置词典每日同步进 `main`；`extra-dicts` 是独立孤儿分支，只放 7 份可选分类词库，不进 main、默认不启用。每日同步不自动改方案版本；扩展词库由 `release-extra.yml` 在内容摘要变化时发布独立 Release，与方案版本无关。
+- 上游 11 份内置词典每日同步进 `main`；`extra-dicts` 是独立孤儿分支，只放 7 份可选分类词库，不进 main、默认不启用。每日同步不自动改方案版本；18 份词库由 `release-dicts.yml` 发布到双端滚动 Release `dicts`，与方案版本无关。
 - T9/T9i 是 Base 运行时的一部分，默认配置只启用 `wanxiang`，不设独立部署目标。要使用 T9/T9i，在部署目录的 `default.yaml` 中把 `schema_list` 对应的 `wanxiang_t9` / `wanxiang_t9i` 行取消注释（或自行加入该条），重新部署后再切换方案；仅打开文件不会让它们出现在方案菜单里。上游 Base 里 T9/T9i 引用的 `wanxiang_lite` 不存在，本仓库改为 `wanxiang`。
 - 旧版 `bundle/`、`profiles.json`、`pro-*` 11 个部署配置、`apply` 状态机、部署器进 main、预存/生成覆盖包等设计已整体撤销并清理；旧 `dist/` 产物不再保留。
 
@@ -21,7 +21,7 @@ BambooIME 自有的万象拼音数据仓库。**`main` 分支（或由其打出�
 | `main` | 标准 Base 方案运行时 + `bamboo/`（索引/辅助码/拆分表/Pro 模板）+ README/NOTICE/LICENSE/manifest + 每日同步与扩展词库发布 workflow（由 `build.py main` 生成） | 否，重新生成；每日由 CI 更新词典 |
 | `extra-dicts` | 独立根提交的 7 份可选分类词库 + catalog/README/NOTICE（由 `sync_dicts.py apply` 生成） | 否，每日由 CI 更新 |
 
-GitHub 是工作流的运行地；CNB 只镜像这三个分支，不在 CNB 单独改动。自动同步使用 GitHub Actions 的 `CNB_TOKEN` Secret 写到 CNB。扩展词库 Release 由同仓的 `release-extra.yml` 直接写入 GitHub 与 CNB 两个平台的 Releases，约定见 [`docs/EXTRA_RELEASES.md`](docs/EXTRA_RELEASES.md)。
+GitHub 是工作流的运行地；CNB 只镜像这三个分支，不在 CNB 单独改动。自动同步使用 GitHub Actions 的 `CNB_TOKEN` Secret 写到 CNB。词库 Release 由同仓的 `release-dicts.yml` 直接写入 GitHub 与 CNB 两个平台的滚动 Release，约定见 [`docs/EXTRA_RELEASES.md`](docs/EXTRA_RELEASES.md)。
 
 ## 快速开始（维护者）
 
@@ -58,14 +58,15 @@ python tools\deploy.py render --main dist\main --target wanxiang-pro --aux zrm -
 python tools\deploy.py verify --main dist\main --target wanxiang-pro --aux zrm --dir .\out-zrm
 ```
 
-## 扩展词库 Release（extra-dicts）
+## 词库滚动 Release（dicts）
 
-`.github/workflows/release-extra.yml` 每日（UTC 20:17，Asia/Shanghai 04:17）检查 `extra-dicts` 的 7 份词库，内容摘要变化时才创建新的不可变 Release 并更新两端 latest；摘要未变时不写任何资源。工具为 `tools/release_extra.py`（`build` / `publish` / `check`，支持 `--dry-run` 与 `--date`）。
+`.github/workflows/release-dicts.yml` 每日（UTC 20:17，Asia/Shanghai 04:17）及 `sync-dicts` 成功后检查 `main` 的 11 份内置词库与 `extra-dicts` 的 7 份扩展词库，将两份分支的字库存入 GitHub 与 CNB 共用的滚动 Release `dicts`。内容未变时不写任何资源；工具为 `tools/release_dicts.py`（`publish` / `check` / `build-local` / `cleanup-legacy`，`publish` 支持 `--dry-run`）。
 
-- 固定 latest 清单（匿名 GET，不经过 API）：GitHub `https://github.com/renwei0416-maker/Bamboo_wanxiang/releases/latest/download/wanxiang-extras.json`；CNB `https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/latest/download/wanxiang-extras.json`。
-- 清单格式 `bamboo.wanxiang.extra-manifest/1`：`format`、`digest`、`tag`、`generated_at`、`license`、`upstream{repository,ref,commit,synced_at}`、`entries[]`；每个 entry 为 `id`、`name`、`path`、`size`、`sha256`、`asset`、`urls{github,cnb}`。
-- 标签 `extra-dYYYYMMDD-<digest 前 12 位>`；词库资产是原始 `.dict.yaml` 字节，文件名 `<id>-<sha256 前 12 位>.dict.yaml`；未变化的词库沿用旧 Release URL，不重复上传。
-- 客户端以 `digest` 判断内容新旧，下载后校验 `size` 与 `sha256`；旧标签的清单与资产保持可下载，可用于固定版本或回退。摘要算法、字段约束、幂等/补齐规则与回滚说明见 [`docs/EXTRA_RELEASES.md`](docs/EXTRA_RELEASES.md)。
+- 固定 latest 清单（匿名 GET，不经过 API）：GitHub `https://github.com/renwei0416-maker/Bamboo_wanxiang/releases/latest/download/wanxiang-dicts.json`；CNB `https://cnb.cool/renwei.co/Bamboo_wanxiang/-/releases/latest/download/wanxiang-dicts.json`。
+- 清单格式 `bamboo.wanxiang.dicts-manifest/1`：`format`、`release`、`generated_at`、`license`、`upstream{repository,ref,commit}`、可选 `source_commit`、`entries[]`；条目按 id 字典序排列，含 `id`、`kind`（`builtin` / `extra`）、`name`、`purpose`、`path`、`asset`、`targets{base,pro}`、`size`、`sha256`、`urls{github,cnb}`。
+- 固定标签 `dicts`、非 draft、非 prerelease、GitHub latest；资产名是普通固定文件名，无哈希：18 份 `<id>.dict.yaml`（内置 11 份 + 扩展 7 份）与 `LICENSE`、`NOTICE.md`、`wanxiang-dicts.json`。词库资产是上游原始字节，下载后校验 `size` 与 `sha256`。
+- 发布顺序为先补齐字典与许可文件、匿名回读通过后再替换清单；已发布清单内容除 `generated_at` 外与候选一致时保留已发布字节。双端验证通过后清理旧 Release、旧标签与旧哈希资产。
+- 客户端契约、缓存探测结论、字段约束、幂等/补齐规则见 [`docs/EXTRA_RELEASES.md`](docs/EXTRA_RELEASES.md)。
 
 ## source 目录
 
@@ -88,15 +89,15 @@ tools/
   build.py                  生成 main、校验清单/全量渲染、确定性 zip
   deploy.py                 参考部署器（留在 source；main 不包含）
   sync_dicts.py             上游词典抓取/校验、apply、生成 extra-dicts、镜像辅助
-  release_extra.py          extra-dicts 内容寻址打包、双端不可变 Release 发布与只读检查
+  release_dicts.py          18 份词库打包、双端滚动 Release 发布、匿名检查与旧发布清理
   migrate_aux.py            CSV -> YAML 规范源迁移/一致性核验
   yaml_subset.py            辅助码 YAML、辅助码汇总 index 与 bamboo/index.yaml 的读写
-  tests/                    test_source.py、test_deploy.py、test_sync.py、test_release_extra.py（标准库 unittest）
+  tests/                    test_source.py、test_deploy.py、test_sync.py、test_release_dicts.py（标准库 unittest）
   upstream/aux_go.py        上游 v18.4.3 注入脚本，仅作对照/来源，部署器不调用
 upstream.lock.json          上游来源、资产对照、63+9 个当前参考哈希、dicts_snapshot
 LICENSE / NOTICE.md         上游与项目许可、署名
 .github/workflows/sync-dicts.yml  每日同步、三分支更新与 GitHub→CNB 镜像
-.github/workflows/release-extra.yml  每日检查 extra-dicts 并发布双端不可变 Release
+.github/workflows/release-dicts.yml  每日及同步完成后发布双端滚动词库 Release 并执行匿名检查
 ```
 
 ## 关键事实与约束
@@ -117,7 +118,7 @@ LICENSE / NOTICE.md         上游与项目许可、署名
 - [与上游的差异](docs/UPSTREAM_DIFF.md)
 - [验证记录](docs/VERIFICATION.md)
 - [维护与升级流程](docs/MAINTENANCE.md)
-- [扩展词库 Release 与客户端契约](docs/EXTRA_RELEASES.md)
+- [词库 Release 与客户端契约](docs/EXTRA_RELEASES.md)
 - [署名与许可](NOTICE.md)
 
 ## 许可

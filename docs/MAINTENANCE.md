@@ -51,23 +51,25 @@ python tools\sync_dicts.py apply --cache build\tmp\sync-data --out build\tmp\syn
 
 `apply` 输出 `result.json`，包含上游 commit、两边变化标志和生成路径。网络抓取依赖系统有效 CA；若本机 Python 的根证书过期，可像本次一样通过标准 `SSL_CERT_FILE` 指向独立下载的当前 CA 包（不要关闭 TLS 验证；GitHub Actions 自带有效证书）。
 
-## 扩展词库 Release（自动）
+## 词库滚动 Release（自动）
 
-`.github/workflows/release-extra.yml` 在 GitHub 的 `main` 上每日运行（cron 20:17 UTC，约北京时间 04:17，位于 03:43 的同步之后），也可手动 `workflow_dispatch`。它导出 `origin/extra-dicts`（或输入 `extra_ref`）的提交到临时目录，运行全部单元测试后执行 `tools/release_extra.py publish --target-commit <导出提交>`，非 dry-run 再执行 `check`：
+`.github/workflows/release-dicts.yml` 在 GitHub 的 `source` 上下文运行：每日 cron 20:17 UTC（约北京时间 04:17，位于 03:43 的同步之后）、`workflow_dispatch`（可带 `dry_run`），以及 `sync-dicts` 成功完成后的 `workflow_run`。工作流把 `origin/main` 与 `origin/extra-dicts` 用 `git archive` 导出到 runner 临时目录，不切换工作树；运行全部单元测试后执行 `tools/release_dicts.py publish --main-dir <main> --extra-dir <extra-dicts> --target-commit <main 提交>`，非 dry-run 再执行 `check --legacy-clean`：
 
-1. `extra-dicts` 的 `catalog.json`、7 份 `dicts/<id>.dict.yaml`、`LICENSE`、`NOTICE.md` 是唯一输入；词库资产为原字节，文件名为 `<id>-<sha256 前 12 位>.dict.yaml`，清单为 `wanxiang-extras.json`（`bamboo.wanxiang.extra-manifest/1`）。
-2. 双端 latest 清单摘要都等于本地内容摘要时不创建 Release、不上传资产、不改 latest；仅修改 `generated_at`/`synced_at` 或重复运行不触发发布。
-3. 摘要变化时创建 `extra-dYYYYMMDD-<digest 前 12 位>` 的新 Release 并更新双端 latest；未变化词库沿用旧标签 URL，仅上传变化词库到新标签。没有可复用旧版本（首次发布、两端不一致）时全部 7 份上传到新标签。
-4. 仅一端 latest 落后（例如上次发布在另一端失败）时，重跑只在落后端补齐健康端标签的清单与缺失资产并更新 latest，不新建标签。
-5. 已有同标签 Release 的清单字节不一致、或同名资产校验不一致时，发布在任何上传前失败；工具不覆盖、不修改、不删除任何已发布资产或 Release。历史标签的清单与资产长期可用于固定版本或回退，latest 不做自动回滚（详见 [`EXTRA_RELEASES.md`](EXTRA_RELEASES.md)）。
+1. 输入为 `main` 的 11 份内置词典（`dicts/<id>.dict.yaml`）与 `extra-dicts` 的 `catalog.json`、7 份扩展词典、`LICENSE`、`NOTICE.md`；上游 commit 与 `synced_at` 取自 `catalog.json`，并与 `main` 的 `README.md` 快照核对。词库资产为上游原字节，清单为 `wanxiang-dicts.json`（`bamboo.wanxiang.dicts-manifest/1`）。
+2. 每个平台单独比较：同名资产已存在且 SHA-256 与候选一致时跳过上传；缺失或不一致时先删除同名旧资产，再上传新字节。清单比较忽略 `generated_at`；双端清单仅时间戳不同视为一致，不互相覆盖。全部资产、许可文件与清单内容一致时 no-op：不创建 Release、不删除资产、不改清单。
+3. 发布顺序为先全部字典资产与 `LICENSE`、`NOTICE.md`，逐个经匿名回读校验后，最后更新两端清单。上传中途失败时重跑只补齐缺失或损坏项；清单更新前失败时旧清单可能指向被替换的同名词库，客户端 SHA-256 校验失败后重试。
+4. 内容变化导致清单更新时 `generated_at` 取发布时刻；候选与已发布清单除 `generated_at` 外完全相同时，保留已发布清单字节。`--dry-run` 只读取两端并打印计划，不创建 Release、不删资产、不改清单。
+5. 新滚动 Release `dicts` 在双端通过匿名回读校验后，删除除 `dicts` 以外的全部旧 Release（含 `extra-dYYYYMMDD-<12 位十六进制>` 标签）与对应 git tag/ref，并删除 `dicts` 中不在允许集合内的旧哈希资产。清理失败不撤销已通过验证的新发布，`publish` 以退出码 2 报告，可重跑 `cleanup-legacy --yes`；`check --legacy-clean` 在存在遗留旧发布或资产时以退出码 1 报告。
 
-需要的凭据：`GITHUB_TOKEN` 由 Actions 内置（workflow 声明 `permissions: contents: write`）；`CNB_TOKEN` 为仓库 Secret，需对 `renwei.co/Bamboo_wanxiang` 有写权限。发布使用 GitHub REST API 与 CNB OpenAPI（Bearer 鉴权；资产经 `asset-upload-url` → 上传 → 校验三步）。日期可用 `workflow_dispatch` 输入 `date` 或本地 `--date` 指定；`dry_run=true` 只读取并打印计划。本地演练（不写远端）：
+需要的凭据：`GITHUB_TOKEN` 由 Actions 内置（workflow 声明 `contents: write`）；`CNB_TOKEN` 为仓库 Secret，需对 `renwei.co/Bamboo_wanxiang` 有写权限。发布使用 GitHub REST API 与 CNB OpenAPI（Bearer 鉴权；资产经 `asset-upload-url` → 上传 → 校验三步）。`dry_run=true` 只读取并打印计划。本地演练（不写远端）：
 
 ```powershell
-python tools\release_extra.py build --extra-dir build\tmp\extra-dicts --out build\tmp\extra-out
-python tools\release_extra.py check --extra-dir build\tmp\extra-dicts
-python tools\release_extra.py publish --extra-dir build\tmp\extra-dicts --dry-run
+python tools\release_dicts.py build-local --main-dir build\tmp\main-tree --extra-dir build\tmp\extra-dicts --out build\tmp\dicts-out
+python tools\release_dicts.py check --main-dir build\tmp\main-tree --extra-dir build\tmp\extra-dicts
+python tools\release_dicts.py publish --main-dir build\tmp\main-tree --extra-dir build\tmp\extra-dicts --dry-run
 ```
+
+字段、URL、缓存策略与客户端校验约定见 [`EXTRA_RELEASES.md`](EXTRA_RELEASES.md)。
 
 ## 升级上游（rime-wanxiang 新标签）
 
@@ -112,13 +114,14 @@ python tools\release_extra.py publish --extra-dir build\tmp\extra-dicts --dry-ru
 | 辅助码 YAML 报 `期望 key: value` | 可能误用了 `yaml_subset.load_index`（它是九版规范索引专用）读 main 的索引；main 索引用 `bamboo/index.yaml`，要用 `load_scheme_index`/`deploy.load_index` |
 | 同步报 SSL 证书过期 | 更新操作系统/CA 包；本地 Python 可用标准 `SSL_CERT_FILE` 指向当前 CA bundle，不能关闭验证 |
 | 同步报白名单/词典结构错误 | 上游新增/改名了 extra-dicts 或词典头变化；先审阅上游 raw `extra-dicts.json` 与变更文件，再人工更新允许集合/解析器，不自动接受任意文件 |
-| 扩展词库发布报某端 latest 摘要不符或单端滞后 | 同一内容重跑工作流；健康端 latest 已是本地摘要时进入补齐模式，只在落后端补传同一标签的缺失资产与清单，不创建新标签 |
-| 扩展词库发布报同标签清单字节不一致 | 该标签已被另一份清单占用，工具拒绝覆盖；检查两端 latest 与 `extra-dicts` 内容，必要时用 `workflow_dispatch` 的 `date` 指定新的标签日期后重跑 |
-| 扩展词库发布后 `check` 退出码 1 | 比较两端 latest 的 `digest` 与本地摘要；落后端执行一次发布补齐，或等待 Actions 调度/清单缓存刷新后重查 |
+| 词库发布后某端清单或资产缺失、校验失败 | 重跑 `publish`：清单一致但资产缺失或损坏时只补该项，随后匿名回读校验；生成时间与 `synced_at` 语义见 EXTRA_RELEASES |
+| 词库发布报某端读取仍返回旧字节 | 平台 CDN 未刷新；按固定名策略在回读校验处失败退出，清单不推进。等待缓存过期后重跑，并记录平台实际行为 |
+| 词库发布成功但退出码 2，或 `check` 报残留旧发布 | 新滚动 Release 已验证，旧 Release 或旧哈希资产清理未完成；重跑 `python tools\release_dicts.py cleanup-legacy --yes`，或再次执行工作流 |
+| `check --legacy-clean` 退出码 1 | 存在不一致资产、缺失资产、错误清单或未清理旧发布；按输出逐项处理后重跑 `publish` 或 `cleanup-legacy --yes` |
 
 ## 已知边界与非目标
 
 - 参考部署器不做真实用户目录合并、备份、安装状态迁移或清理；宿主必须在自己的授权与 UI 流程里完成。
 - T9i 需要含 `t9_processor` 的内核扩展，官方 librime 探针只验证了候选可出/词典加载，不声称该扩展组件被加载。
 - 九个 Pro 模板的“自然码默认”是上游行为；非自然码的实际选项切换由宿主/用户配置负责。
-- 有 CI：每日词典同步与双平台镜像；`extra-dicts` 摘要变化时自动发布独立的扩展词库 Release（不 bump 方案版本，不改 `main` 内容）。方案本身的发布仍不自动进行。每次方案发布仍以本地 `unittest` + `check-source` + `--full` + 可选的隔离 Rime 探针结果为准。
+- 有 CI：每日词典同步与双平台镜像；`main` 或 `extra-dicts` 词库变化时更新双端滚动 Release `dicts`（不 bump 方案版本，不改 `main` 内容）。方案本身的发布仍不自动进行。每次方案发布仍以本地 `unittest` + `check-source` + `--full` + 可选的隔离 Rime 探针结果为准。
