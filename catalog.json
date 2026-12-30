@@ -56,6 +56,13 @@
       "path": "dicts/taifeng.dict.yaml",
       "size": 8381,
       "sha256": "2d90ab6866a54207c1be91c6661cf3fc8355da3464815b46d74488e6e3b9b23b"
+    },
+    {
+      "id": "BambooPopular",
+      "name": "搜狗网络新词",
+      "path": "dicts/BambooPopular.dict.yaml",
+      "size": 4701391,
+      "sha256": "55400e09a6adb4fade0caa3b01141f1ca2da9e93e68fc5f2efb94f509d3470cc"
     }
   ]
 }
