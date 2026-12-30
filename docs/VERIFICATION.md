@@ -1,5 +1,7 @@
 # 验证记录
 
+> **后续说明（2026-12-31，不改写下方历史记录）**：下方为 2026-12-29 的验证记录，保留当时事实（例如 main 126 个物理文件、Pro 84 个文件、静态参考 63 个 Pro 词库）。本轮调整后（`BambooPopular` 只随 `extra-dicts`/词库 Release 提供、不进 main 与 zip；main 只新增 `BambooUpdate.dict.yaml`；静态 Pro 生成 8 份 = 7 份核心 + `BambooUpdate`）的当前计数以 [`README.md`](../README.md)、[`ARCHITECTURE.md`](ARCHITECTURE.md) 为准：main 不含 `.github/` 为 125 个文件（含 `.github/` 为 128 个），`manifest.json` 124 条，zip 125 个条目，Base 渲染 96，Pro 渲染 85，静态 Pro 参考 9 套 × 8 = 72 个（另有 9 份拆表）；`BambooPopular` 的 `.pro` 由客户端启用/下载时现场生成，不在静态索引中。
+
 记录时间：2026-12-29（Asia/Shanghai）。本记录对应 **0.3.0**：`main` 根仍是标准万象 Base 方案，自有的索引/九套辅助码规范源/九份拆分表/Pro 模板集中到 `bamboo/`，索引格式为 `bamboo.wanxiang.index/2`；11 份上游词典由 CI 白名单日更，7 份可选分类独立放在 `extra-dicts` 孤儿分支。更早的 `bundle/`、11 个预渲染 profile 等第一版设计早已撤销，不属于当前验证范围。
 
 环境：Windows，Python 3.12.10，Git 2.55.0，本仓库版本 0.3.0，上游**方案**版本 18.4.3，词典数据快照 `rime-wanxiang-data@wanxiang` commit `eec6c4d597d86b2eddf7df744e94e83a42921a6d`（2026-12-29）。测试只操作本仓库、系统临时目录与 `build/tmp` 下的隔离目录；没有安装/覆盖程序，没有启动或停止真实服务，没有读写真实 `%APPDATA%/BambooIME`。

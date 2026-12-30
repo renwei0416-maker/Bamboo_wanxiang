@@ -485,7 +485,7 @@ def write_extra_tree(out_dir: Path, snapshot: dict, cache: Path) -> dict:
                 "sha256": item["sha256"],
             }
         )
-    # BambooIME 自有的网络新词词库：与 main 的 dicts/BambooPopular.dict.yaml 同一份字节。
+    # BambooIME 自有的网络新词词库：只在 extra-dicts 分支提供，不随 main 发布。
     popular_path = build.BAMBOO / "BambooPopular.dict.yaml"
     if not popular_path.is_file():
         raise SyncError("缺少 sources/bamboo/BambooPopular.dict.yaml，无法生成 extra-dicts")

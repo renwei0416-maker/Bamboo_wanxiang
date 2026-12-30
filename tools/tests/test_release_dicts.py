@@ -525,8 +525,10 @@ class DictsFixture:
     def write_main(self):
         for id_ in rd.BUILTIN_IDS:
             (self.main / "dicts" / f"{id_}.dict.yaml").write_bytes(self.builtin_bytes(id_))
-        for id_ in rd.BAMBOO_IDS:
-            (self.main / "dicts" / f"{id_}.dict.yaml").write_bytes(self.bamboo_bytes(id_))
+        # main 只带 BambooUpdate；BambooPopular 只在 extra-dicts（滚动发布资产仍含两者）。
+        (self.main / "dicts" / f"{rd.BAMBOO_UPDATE_ID}.dict.yaml").write_bytes(
+            self.bamboo_bytes(rd.BAMBOO_UPDATE_ID)
+        )
         (self.main / "LICENSE").write_bytes(self.license_bytes)
         (self.main / "NOTICE.md").write_bytes(self.notice_bytes)
         readme = (
@@ -583,7 +585,8 @@ class DictsFixture:
         if id_ in rd.BUILTIN_SET:
             (self.main / "dicts" / f"{id_}.dict.yaml").write_bytes(self.builtin_bytes(id_))
         elif id_ in rd.BAMBOO_SET:
-            (self.main / "dicts" / f"{id_}.dict.yaml").write_bytes(self.bamboo_bytes(id_))
+            if id_ == rd.BAMBOO_UPDATE_ID:
+                (self.main / "dicts" / f"{id_}.dict.yaml").write_bytes(self.bamboo_bytes(id_))
             if id_ in rd.EXTRA_TREE_IDS:
                 (self.extra / "dicts" / f"{id_}.dict.yaml").write_bytes(self.bamboo_bytes(id_))
                 self.write_catalog()
@@ -599,7 +602,8 @@ class DictsFixture:
         (self.main / "dicts" / f"{id_}.dict.yaml").write_bytes(data)
 
     def set_bamboo_bytes(self, id_, data: bytes):
-        (self.main / "dicts" / f"{id_}.dict.yaml").write_bytes(data)
+        if id_ == rd.BAMBOO_UPDATE_ID:
+            (self.main / "dicts" / f"{id_}.dict.yaml").write_bytes(data)
         if id_ in rd.EXTRA_TREE_IDS:
             (self.extra / "dicts" / f"{id_}.dict.yaml").write_bytes(data)
             self.write_catalog()
@@ -745,14 +749,17 @@ class ManifestContractTest(DictsTestBase):
             self.assertIsNone(re.search(r"-[0-9a-f]{12}\.dict\.yaml$", entry["asset"]))
             if entry["kind"] == "bamboo":
                 self.assertEqual(entry["path"], f"dicts/{asset}")
-                self.assertEqual(entry["targets"], {"base": f"dicts/{asset}", "pro": f"dicts/{asset}"})
+                self.assertEqual(
+                    entry["targets"],
+                    {"base": f"dicts/{asset}", "pro": f"dicts/{id_}.pro.dict.yaml"},
+                )
             else:
                 self.assertEqual(entry["path"], f"dicts/{asset}")
                 self.assertEqual(entry["targets"]["base"], f"dicts/{asset}")
             self.assertEqual(entry["name"], rd.METADATA[id_][0])
             self.assertEqual(entry["purpose"], rd.METADATA[id_][1])
             expected_pro = (
-                f"dicts/{asset}"
+                f"dicts/{id_}.pro.dict.yaml"
                 if entry["kind"] == "bamboo"
                 else {
                     "abbrev": f"dicts/{asset}",
@@ -765,7 +772,8 @@ class ManifestContractTest(DictsTestBase):
             if entry["kind"] == "builtin":
                 source = (self.fx.main / "dicts" / asset).read_bytes()
             elif entry["kind"] == "bamboo":
-                source = (self.fx.main / "dicts" / asset).read_bytes()
+                base_dir = self.fx.main if id_ == rd.BAMBOO_UPDATE_ID else self.fx.extra
+                source = (base_dir / "dicts" / asset).read_bytes()
             else:
                 source = (self.fx.extra / "dicts" / asset).read_bytes()
             self.assertEqual(entry["size"], len(source))
@@ -1847,7 +1855,10 @@ class LegacyCleanupTest(DictsTestBase):
 
 
 class BambooIncrementalTest(DictsTestBase):
-    """BambooIME 自有词库（BambooUpdate / BambooPopular）作为第 19、20 项随滚动 Release 发布。"""
+    """BambooIME 自有词库（BambooUpdate / BambooPopular）作为第 19、20 项随滚动 Release 发布。
+
+    源目录：BambooUpdate 只在 main；BambooPopular 只在 extra-dicts；两者都生成 Release 资产。
+    """
 
     def test_manifest_entry_and_asset_are_root_level_raw_bamboo(self):
         self.make_world()
@@ -1877,7 +1888,10 @@ class BambooIncrementalTest(DictsTestBase):
                         "purpose": expected[id_][1],
                         "path": f"dicts/{asset}",
                         "asset": asset,
-                        "targets": {"base": f"dicts/{asset}", "pro": f"dicts/{asset}"},
+                        "targets": {
+                            "base": f"dicts/{asset}",
+                            "pro": f"dicts/{id_}.pro.dict.yaml",
+                        },
                         "size": len(bamboo),
                         "sha256": rd.sha256_hex(bamboo),
                         "urls": {
@@ -1930,7 +1944,7 @@ class BambooIncrementalTest(DictsTestBase):
         self.assert_no_token_leak()
         rd.check_dicts(self.client, log=self.log)
 
-    def test_bamboo_popular_change_mirrors_main_and_extra_and_replaces_both(self):
+    def test_bamboo_popular_change_reads_extra_and_replaces_only_that_asset_and_manifest(self):
         self.make_world()
         self.publish()
         self.fx.bump("BambooPopular")
@@ -1938,8 +1952,8 @@ class BambooIncrementalTest(DictsTestBase):
         result = self.publish(stamp=TS2)
         self.assertTrue(result["wrote"])
         new_data = self.fx.bamboo_bytes("BambooPopular")
-        self.assertEqual((self.fx.main / "dicts" / "BambooPopular.dict.yaml").read_bytes(), new_data)
         self.assertEqual((self.fx.extra / "dicts" / "BambooPopular.dict.yaml").read_bytes(), new_data)
+        self.assertFalse((self.fx.main / "dicts" / "BambooPopular.dict.yaml").exists())
         candidate = self.candidate(stamp=TS2)
         self.assertEqual(candidate.files["BambooPopular.dict.yaml"], new_data)
         for key in ("github", "cnb"):
@@ -1947,12 +1961,15 @@ class BambooIncrementalTest(DictsTestBase):
             self.assertEqual(self.manifest(key)["entries"][-2]["id"], "BambooPopular")
         rd.check_dicts(self.client, log=self.log)
 
-    def test_bamboo_popular_must_match_between_main_and_extra(self):
-        fx = DictsFixture(self.tmp / "mismatch")
-        (fx.extra / "dicts" / "BambooPopular.dict.yaml").write_bytes(b"# other\n")
+    def test_bamboo_popular_in_main_is_rejected_as_unlisted(self):
+        fx = DictsFixture(self.tmp / "popular-in-main")
+        (fx.main / "dicts" / "BambooPopular.dict.yaml").write_bytes(fx.bamboo_bytes("BambooPopular"))
         with self.assertRaises(rd.ReleaseError) as cm:
             rd.load_candidate(fx.main, fx.extra, generated_at=TS1, source_commit=TARGET_COMMIT)
-        self.assertIn("BambooPopular", str(cm.exception))
+        message = str(cm.exception)
+        self.assertIn("main", message)
+        self.assertIn("BambooPopular.dict.yaml", message)
+        self.assertIn("白名单", message)
 
     def test_bamboo_noop_publish_does_not_write(self):
         self.make_world()

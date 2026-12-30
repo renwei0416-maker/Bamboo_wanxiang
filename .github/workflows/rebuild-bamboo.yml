@@ -1,7 +1,7 @@
 name: rebuild-bamboo
 
 # 当 source 分支的 BambooIME 词库源文件（BambooUpdate 增量词库 / BambooPopular 网络新词）
-# 变化时，重建 main 及 extra-dicts（只刷新 BambooPopular 与 catalog，不触发上游词典同步）
+# 变化时，重建 main 及 extra-dicts（extra-dicts 只刷新 BambooPopular 与 catalog，不触发上游词典同步）
 # 并双推 GitHub/CNB，随后由 release-dicts 的 workflow_run 触发滚动 Release 更新。
 on:
   push:
@@ -59,7 +59,7 @@ jobs:
           python tools/build.py main --out "$OUT"
           python tools/build.py verify --main "$OUT" --full
           test -f "$OUT/dicts/BambooUpdate.dict.yaml"
-          test -f "$OUT/dicts/BambooPopular.dict.yaml"
+          test ! -e "$OUT/dicts/BambooPopular.dict.yaml"
           EXTRA_CURRENT="$RUNNER_TEMP/bamboo-rebuild-extra-current"
           EXTRA_OUT="$RUNNER_TEMP/bamboo-rebuild-out/extra"
           rm -rf "$EXTRA_CURRENT" "$EXTRA_OUT"

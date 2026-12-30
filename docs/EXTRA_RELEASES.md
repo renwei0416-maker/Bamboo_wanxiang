@@ -2,7 +2,7 @@
 
 GitHub 与 CNB 各维护一个滚动 Release，固定标签 `dicts`，名称「Bamboo 万象词库」，非 draft、非 prerelease；GitHub 侧保持 latest。每个 Release 收录 20 份词库（11 份内置 + 7 份扩展 + 2 份 BambooIME 自有：`BambooUpdate`、`BambooPopular`）、`LICENSE`、`NOTICE.md` 与统一清单 `wanxiang-dicts.json`，资产名均为固定普通文件名。旧版带内容摘要的不可变 Release（`extra-dYYYYMMDD-<digest12>`、`<id>-<sha12>.dict.yaml`、`wanxiang-extras.json`）不再生成，由发布器在双端校验通过后清理。
 
-发布工具为 `tools/release_dicts.py`，工作流为 `.github/workflows/release-dicts.yml`。数据来源：内置 11 份取自 `main` 分支 `dicts/`，扩展 7 份取自 `extra-dicts` 分支 `dicts/` 与 `catalog.json`；BambooIME 自有的 2 份取自 `main` 的 `dicts/BambooUpdate.dict.yaml` 与 `dicts/BambooPopular.dict.yaml`（`BambooPopular` 须与 `extra-dicts` 的 `dicts/BambooPopular.dict.yaml` 字节一致）；`source` 分支的 `tools/release_extra.py` 及其测试由本格式取代。
+发布工具为 `tools/release_dicts.py`，工作流为 `.github/workflows/release-dicts.yml`。数据来源：内置 11 份取自 `main` 分支 `dicts/`，扩展 7 份取自 `extra-dicts` 分支 `dicts/` 与 `catalog.json`；BambooIME 自有的 2 份中，`BambooUpdate` 取自 `main` 的 `dicts/BambooUpdate.dict.yaml`，`BambooPopular` 取自 `extra-dicts` 的 `dicts/BambooPopular.dict.yaml`（不从 `main` 读取；`main` 若出现 `BambooPopular.dict.yaml` 会按白名单外文件被拒绝）；`source` 分支的 `tools/release_extra.py` 及其测试由本格式取代。
 
 ## 固定地址
 
@@ -15,7 +15,7 @@ GitHub 与 CNB 各维护一个滚动 Release，固定标签 `dicts`，名称「B
 
 ## 资产与元数据
 
-`entries[]` 的 `name` / `purpose` 取发布器内置元数据表（与客户端 `DictsManifest` 的预期一致），非上游文件头解析结果。`kind` 为 `builtin`、`extra` 或 `bamboo`（BambooIME 自有词库）。`path` 固定为 `dicts/<id>.dict.yaml`，`asset` 固定为 `<id>.dict.yaml`，`targets.base` 恒等于 `dicts/<id>.dict.yaml`。`targets.pro` 对 `abbrev`、`en`、`mixed` 与 Base 相同；对 `t9_abbrev` 为 JSON `null`；对 `bamboo` 两份为 `dicts/<id>.dict.yaml`；其余内置与 7 份扩展为 `dicts/<id>.pro.dict.yaml`。
+`entries[]` 的 `name` / `purpose` 取发布器内置元数据表（与客户端 `DictsManifest` 的预期一致），非上游文件头解析结果。`kind` 为 `builtin`、`extra` 或 `bamboo`（BambooIME 自有词库）。`path` 固定为 `dicts/<id>.dict.yaml`，`asset` 固定为 `<id>.dict.yaml`，`targets.base` 恒等于 `dicts/<id>.dict.yaml`。`targets.pro` 对 `abbrev`、`en`、`mixed` 与 Base 相同；对 `t9_abbrev` 为 JSON `null`；对 `bamboo` 两份为 `dicts/<id>.pro.dict.yaml`；其余内置与 7 份扩展为 `dicts/<id>.pro.dict.yaml`。
 
 | id | kind | name | purpose | targets.pro |
 | --- | --- | --- | --- | --- |
@@ -37,8 +37,8 @@ GitHub 与 CNB 各维护一个滚动 Release，固定标签 `dicts`，名称「B
 | wuzhong | extra | 物种 | 动植物物种词库 | `dicts/wuzhong.pro.dict.yaml` |
 | yaopin | extra | 药品 | 药品名称词库 | `dicts/yaopin.pro.dict.yaml` |
 | yixue | extra | 医学 | 医学术语词库 | `dicts/yixue.pro.dict.yaml` |
-| BambooPopular | bamboo | 搜狗网络新词 | 来自 SogouPopularDict 的网络流行新词，已按内置全拼词库去重 | `dicts/BambooPopular.dict.yaml` |
-| BambooUpdate | bamboo | BambooIME 增量词库 | BambooIME 自有的增量词条（非上游万象词库） | `dicts/BambooUpdate.dict.yaml` |
+| BambooPopular | bamboo | 搜狗网络新词 | 来自 SogouPopularDict 的网络流行新词，已按内置全拼词库去重 | `dicts/BambooPopular.pro.dict.yaml` |
+| BambooUpdate | bamboo | BambooIME 增量词库 | BambooIME 自有的增量词条（非上游万象词库） | `dicts/BambooUpdate.pro.dict.yaml` |
 
 ## 清单格式
 
@@ -91,7 +91,7 @@ GitHub 与 CNB 各维护一个滚动 Release，固定标签 `dicts`，名称「B
 
 ## 发布语义
 
-候选校验先于任何远端写入。硬编码白名单：内置 `abbrev`、`cuoyin`、`diming`、`duoyin`、`en`、`jichu`、`mingren`、`mixed`、`t9_abbrev`、`yiren`、`zi`；扩展 `fangyan`、`huaxue`、`shici`、`taifeng`、`wuzhong`、`yaopin`、`yixue`；BambooIME 自有 `BambooPopular`、`BambooUpdate`。id 缺失、重复、多出或白名单外均报错；`main/dicts` 与 `extra-dicts/dicts` 不得出现白名单外的词库文件；`extra-dicts` 的 `catalog.json` 必须恰含 8 项（7 扩展 + `BambooPopular`）。20 份词库须非空且不超过 160 MiB（`167772160` 字节）。扩展文件大小与 SHA-256 与 `catalog.json` 的 `size`/`sha256` 逐字节核对；内置与 BambooIME 词库由实际字节计算。路径仅接受 `dicts/<id>.dict.yaml`；`main` 与 `extra-dicts` 的 `LICENSE`、`NOTICE.md` 须存在且非空，`catalog.json` 的 `format`、`ref`、`license`、`upstream_repository`、`upstream_commit`、`synced_at` 须合法。
+候选校验先于任何远端写入。硬编码白名单：内置 `abbrev`、`cuoyin`、`diming`、`duoyin`、`en`、`jichu`、`mingren`、`mixed`、`t9_abbrev`、`yiren`、`zi`；扩展 `fangyan`、`huaxue`、`shici`、`taifeng`、`wuzhong`、`yaopin`、`yixue`；BambooIME 自有 `BambooPopular`、`BambooUpdate`。其中 `main/dicts` 的白名单仅 11 份内置 + `BambooUpdate`（`BambooPopular` 不属于 `main`，出现即按白名单外文件拒绝）；`extra-dicts/dicts` 的白名单为 7 份扩展 + `BambooPopular`。id 缺失、重复、多出或白名单外均报错；`main/dicts` 与 `extra-dicts/dicts` 不得出现各自白名单外的词库文件；`extra-dicts` 的 `catalog.json` 必须恰含 8 项（7 扩展 + `BambooPopular`）。20 份词库须非空且不超过 160 MiB（`167772160` 字节）。扩展文件大小与 SHA-256 与 `catalog.json` 的 `size`/`sha256` 逐字节核对；内置与 BambooIME 词库由实际字节计算。路径仅接受 `dicts/<id>.dict.yaml`；`main` 与 `extra-dicts` 的 `LICENSE`、`NOTICE.md` 须存在且非空，`catalog.json` 的 `format`、`ref`、`license`、`upstream_repository`、`upstream_commit`、`synced_at` 须合法。
 
 对每个平台逐资产处理 22 个非清单文件（20 词库 + `LICENSE` + `NOTICE.md`）：
 
@@ -180,4 +180,4 @@ CNB（OpenAPI，根 `https://api.cnb.cool/renwei.co/Bamboo_wanxiang`，`Authoriz
 
 ## 测试覆盖
 
-`tools/tests/test_release_dicts.py` 使用内存假 GitHub/CNB 平台覆盖：20 项清单字段、分组顺序与普通资产名；每文件 `size`/`sha256`；无变化 no-op；单端/双端滞后补齐；仅变更项替换（旧同名资产先删后传、不生成哈希资产名）；`BambooPopular` 在 `main` 与 `extra-dicts` 的镜像及不一致拒写；清单 `generated_at` 稳定（仅时间戳差异不改写）；缺资产与损坏资产修复；上传中途失败后重跑成功；旧 Release/tag/哈希资产清理仅在新发布双端校验后发生；dry-run 零写入；候选校验失败（id 缺失/多出/重复、size、sha、路径穿越、超限、LICENSE/NOTICE 缺失、白名单外文件）；URL 格式；匿名校验带查询参数与 `Cache-Control: no-cache`。
+`tools/tests/test_release_dicts.py` 使用内存假 GitHub/CNB 平台覆盖：20 项清单字段、分组顺序与普通资产名；每文件 `size`/`sha256`；无变化 no-op；单端/双端滞后补齐；仅变更项替换（旧同名资产先删后传、不生成哈希资产名）；`BambooPopular` 在 `main` 出现被当作白名单外文件拒绝、其变更只从 `extra-dicts` 读取并只替换该资产与清单（不写 `main`）；`bamboo` 两类条目的 `targets.pro` 为 `dicts/<id>.pro.dict.yaml`，静态 Pro 参考生成 8 份且不含 `BambooPopular.pro`；清单 `generated_at` 稳定（仅时间戳差异不改写）；缺资产与损坏资产修复；上传中途失败后重跑成功；旧 Release/tag/哈希资产清理仅在新发布双端校验后发生；dry-run 零写入；候选校验失败（id 缺失/多出/重复、size、sha、路径穿越、超限、LICENSE/NOTICE 缺失、白名单外文件）；URL 格式；匿名校验带查询参数与 `Cache-Control: no-cache`。

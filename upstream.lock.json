@@ -132,7 +132,8 @@
         "dicts/jichu.pro.dict.yaml": "0d5cbf560a2859524c9916b9754479d8fd08fcf14b91ea432baa756a95a1f5c1",
         "dicts/mingren.pro.dict.yaml": "96f0b9593cab7cdfdfdf252a32e57322ebdd756f2d779c976cb284adbaa4ed77",
         "dicts/yiren.pro.dict.yaml": "dec76fc6181c6e29a600c7eee962400a3b67817040cb3a04c9598dc17debab79",
-        "dicts/zi.pro.dict.yaml": "b61e317c5f85f7044dee351f047672cdd6d2aac5896f6e17a077fefd10f50ea9"
+        "dicts/zi.pro.dict.yaml": "b61e317c5f85f7044dee351f047672cdd6d2aac5896f6e17a077fefd10f50ea9",
+        "dicts/BambooUpdate.pro.dict.yaml": "695df6cc10a04e2ab8e11bc7a996d6e7c3f908477be0b9a64a9256bb7751b277"
       },
       "moqi": {
         "dicts/cuoyin.pro.dict.yaml": "3b8febc4ad7c7bc4b09e37ab7434923d7c9243a6a46b3f508bbdea76322ebbd5",
@@ -141,7 +142,8 @@
         "dicts/jichu.pro.dict.yaml": "fccd2f6c6753aea735c6d8128d62af7fb1bdc937879dfc628c1ebe41fac527be",
         "dicts/mingren.pro.dict.yaml": "8dd5fc5547dfacd584147bf033e09b0ab47cb1a1fc0bb632166163a8a1b61c7e",
         "dicts/yiren.pro.dict.yaml": "069f4138bc9886f7a98f02bebe29ce9bb596dc976268672858ee1c8556c97bcc",
-        "dicts/zi.pro.dict.yaml": "7ab78745014fc2fbb175006d49e28384f7c1802f69809404bfe1466dfbd420c5"
+        "dicts/zi.pro.dict.yaml": "7ab78745014fc2fbb175006d49e28384f7c1802f69809404bfe1466dfbd420c5",
+        "dicts/BambooUpdate.pro.dict.yaml": "695df6cc10a04e2ab8e11bc7a996d6e7c3f908477be0b9a64a9256bb7751b277"
       },
       "flypy": {
         "dicts/cuoyin.pro.dict.yaml": "702a8a912415473dc68102850c989d0a63feaea15b36555693d549b9bf7d4156",
@@ -150,7 +152,8 @@
         "dicts/jichu.pro.dict.yaml": "7bb7a39cb0ff97ed5c6be564687e06f1332f37c712a3773525c56bcdfc38e8f5",
         "dicts/mingren.pro.dict.yaml": "2bb5eedc21e1bf96ba0841515e0745eddb9f045cf92e5ca6eb8ef04ec3eb7c01",
         "dicts/yiren.pro.dict.yaml": "3ae26529e9ba82d243a353daba97d4d491edb8a6fcd2a4ab5661f70839ee82dc",
-        "dicts/zi.pro.dict.yaml": "37562d5aba16ef4ae22015e3ba33b8de444b0d57a9f17a69560929a35ece5b24"
+        "dicts/zi.pro.dict.yaml": "37562d5aba16ef4ae22015e3ba33b8de444b0d57a9f17a69560929a35ece5b24",
+        "dicts/BambooUpdate.pro.dict.yaml": "51dadc50c38c5bff15fb7dd70de7374c105721eeb3f32890c1ff3ba30693e7ef"
       },
       "zrm": {
         "dicts/cuoyin.pro.dict.yaml": "cb507ab15a6854ce132b2dd82491303cfaa238b2f19d1f5883f3fe0dfa0de288",
@@ -159,7 +162,8 @@
         "dicts/jichu.pro.dict.yaml": "f58b60d4d28b7d633e8af84d20e2f1c000e25936f52091b693a0d02b72ca7f2d",
         "dicts/mingren.pro.dict.yaml": "11a9fb5128e02a5b49cf53d3c5def5eb048c4be7afb23b577b494403a0ab715f",
         "dicts/yiren.pro.dict.yaml": "ec251d97fc05474129ac9f7333733114a731d43286eef59126f4f8ef171c4841",
-        "dicts/zi.pro.dict.yaml": "8fc63e402ae011b4acda9d32130f79a1989a4f04a3c9809c9d8fb7e4f8fd984e"
+        "dicts/zi.pro.dict.yaml": "8fc63e402ae011b4acda9d32130f79a1989a4f04a3c9809c9d8fb7e4f8fd984e",
+        "dicts/BambooUpdate.pro.dict.yaml": "d35b133cf33791c9f80230979610863f9f49ce04c54f35a7c98db6de4e325b5d"
       },
       "tiger": {
         "dicts/cuoyin.pro.dict.yaml": "89ec0647cfff70a58b225a1c759a8068f5236f295f3bed65a67efa86ccd816d7",
@@ -168,7 +172,8 @@
         "dicts/jichu.pro.dict.yaml": "c10718d7b5f3f56edc3c91997b2efd9ef6805043516a645ee6c2fdc5a52b7567",
         "dicts/mingren.pro.dict.yaml": "4021849df20d07a0b11a58eb08fc41447a6b550a123f33056e2f717ed20d90f9",
         "dicts/yiren.pro.dict.yaml": "bf877a405633c8a2ee8f8272a57780934e6783f11c215d32d8a64263bb3f4bff",
-        "dicts/zi.pro.dict.yaml": "f96de8a3356834dde6637dd58965251a87cb58177f026fac8c8bc21efd1ac6e1"
+        "dicts/zi.pro.dict.yaml": "f96de8a3356834dde6637dd58965251a87cb58177f026fac8c8bc21efd1ac6e1",
+        "dicts/BambooUpdate.pro.dict.yaml": "e3307b8efd53d5ee0c4a3491357824f670230812801db37268ad1a40b92a28fc"
       },
       "wubi": {
         "dicts/cuoyin.pro.dict.yaml": "3a598d55f27435eb10d0f0a41dfdf9e455949677cb828e46f71bfdf96555b0f2",
@@ -177,7 +182,8 @@
         "dicts/jichu.pro.dict.yaml": "8854bfcbb61b483cfbfae5c8f1ce866eccbe59f99a7a18ef00219d42eccc57bb",
         "dicts/mingren.pro.dict.yaml": "734b415219add50dd4132bbc12c950ec60d9556feba4617307355220b3993e2c",
         "dicts/yiren.pro.dict.yaml": "45b321d9847cc7a302ce788120e5f2b76446067c956d5695ee202cb608305d40",
-        "dicts/zi.pro.dict.yaml": "0c6c5aa347875eedfab0b8de9369bda6dd6ce96f3b8666f14149c5cb554c17ac"
+        "dicts/zi.pro.dict.yaml": "0c6c5aa347875eedfab0b8de9369bda6dd6ce96f3b8666f14149c5cb554c17ac",
+        "dicts/BambooUpdate.pro.dict.yaml": "6012968210e1b7197f838cdab5635e19d17dd94091a47e52ffd6c211bdbb79c2"
       },
       "hanxin": {
         "dicts/cuoyin.pro.dict.yaml": "fb4a9d8a4d73b524ba6c1b72fbaf26fe04ca5521da80d9a56b362b12974e0880",
@@ -186,7 +192,8 @@
         "dicts/jichu.pro.dict.yaml": "db2b870dbbf0a4730446655c01dec1aad7967c35623dd798c8eaee693ceaa14d",
         "dicts/mingren.pro.dict.yaml": "120204e02bbef45e268457bb17468db2c4c5aed8dcc92fb0a864805ec0bbd305",
         "dicts/yiren.pro.dict.yaml": "dd7068c5c63442e896f46bfcb6b229a211c5020cb8ae657516ad22b8e5e20339",
-        "dicts/zi.pro.dict.yaml": "0421918817c3570fe17e0a08119f0717186fafe91ab9b64469ae313196c21ee7"
+        "dicts/zi.pro.dict.yaml": "0421918817c3570fe17e0a08119f0717186fafe91ab9b64469ae313196c21ee7",
+        "dicts/BambooUpdate.pro.dict.yaml": "ac6f8eac9c5a9bd90b5cc439ad61d4b4006153ef8ab483452fcfbea8053789b2"
       },
       "shouyou": {
         "dicts/cuoyin.pro.dict.yaml": "a8dc0c12839d864b46dd2de6b401cdec79cf94360e1e6a18bc514bb87f4aaacd",
@@ -195,7 +202,8 @@
         "dicts/jichu.pro.dict.yaml": "9e3f8059954b76d8fe6a91f63ad49aae0ed835ae736f4f1c0789216d050d64a8",
         "dicts/mingren.pro.dict.yaml": "72cee71cac5018be32730d9c82134c52066b2c446da86792d66b4e849ec9c84c",
         "dicts/yiren.pro.dict.yaml": "91ac82edac46d83374c9b29215cf034c12bc769fea4d74d1ca71724654ab1de2",
-        "dicts/zi.pro.dict.yaml": "543d79a4f49cac2a9e521f4eb63cb05d30c65ef9fd5b91ec834b1986005be317"
+        "dicts/zi.pro.dict.yaml": "543d79a4f49cac2a9e521f4eb63cb05d30c65ef9fd5b91ec834b1986005be317",
+        "dicts/BambooUpdate.pro.dict.yaml": "46707fb41eb06721c4af97a34a2f258a42bdb8731b387710a3b335ed73c033bc"
       },
       "shyplus": {
         "dicts/cuoyin.pro.dict.yaml": "17176cdcaed48cab07010f023026d4caafee6f2de5391b3f2dfd9e1541fd734b",
@@ -204,7 +212,8 @@
         "dicts/jichu.pro.dict.yaml": "b51dd21b7c647a2b1e52bcbacfba9ba3a592bf12837705dafaa21b46585ec1c9",
         "dicts/mingren.pro.dict.yaml": "6f3dc5d9e45af76bb96b072f003e5909c1ead31ce0a051e6aa2d204072d24998",
         "dicts/yiren.pro.dict.yaml": "044f3bd76e566ccb89a4b51030c8518fa053f3e13500bb5bf2527141a052dea4",
-        "dicts/zi.pro.dict.yaml": "f4a06ffd3ad43a1ba4cad684ac733091249b1254e6b82b2c99a71e11ce25e761"
+        "dicts/zi.pro.dict.yaml": "f4a06ffd3ad43a1ba4cad684ac733091249b1254e6b82b2c99a71e11ce25e761",
+        "dicts/BambooUpdate.pro.dict.yaml": "48454e66f6affc43e63eff3b49ad862b264f0e41132e3e69eed32ff1af3c95f4"
       }
     },
     "chaifen": {

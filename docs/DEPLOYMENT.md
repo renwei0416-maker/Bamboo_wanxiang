@@ -8,10 +8,10 @@
 
 - 根运行时（96 个方案文件）：万象 Base 的 schema、dict、lua、opencc、T9/T9i 等，可直接作为 Rime 方案文件。
 - `bamboo/index.yaml`（`format: bamboo.wanxiang.index/2`）：供程序读取的唯一入口。关键字段见 `ARCHITECTURE.md`。可用任意 YAML 1.1 解析器读，但这是严格子集；本仓库的 `tools/yaml_subset.py` 只读这一子集。
-- `manifest.json`（`format: bamboo.wanxiang.manifest/3`）：124 个交付文件的 `path/size/sha256`，不包含清单自身，也不包含 `.github/workflows/sync-dicts.yml` 这份仓库自动化元数据；应用可先校验哈希再消费。
+- `manifest.json`（`format: bamboo.wanxiang.manifest/3`）：124 个交付文件的 `path/size/sha256`，不包含清单自身，也不包含 `.github/workflows/` 下的 3 份仓库自动化元数据（`sync-dicts.yml`、`release-dicts.yml`、`rebuild-bamboo.yml`）；应用可先校验哈希再消费。
 - `bamboo/codes/<aux>.yaml`（9 份，明文 YAML 规范源，**非 JSON**）、`bamboo/chaifen/chaifen_<aux>.txt`（9 份拆分表）、`bamboo/variants/wanxiang-pro/`（4 份 Pro 模板）。
 - `README.md`、`NOTICE.md`、`LICENSE`、`.gitattributes`、`.gitignore`：随包文档/仓库属性，不是 Rime 方案需要的文件。
-- `.github/workflows/sync-dicts.yml`：GitHub 自动同步/镜像元数据，不是 Rime 运行文件，也不进发布 zip。
+- `.github/workflows/` 下的 3 个仓库自动化元数据（`sync-dicts.yml` 每日同步/镜像、`release-dicts.yml` 词库滚动 Release、`rebuild-bamboo.yml` 重建 main/zip）：不是 Rime 运行文件，也不进发布 zip。
 
 ### Base 用户：直接使用
 
@@ -47,14 +47,14 @@ python tools\deploy.py verify --main .\dist\main --target wanxiang-pro --aux zrm
 
 ### 输出结构与数量
 
-Pro 输出共 **84 个文件**：
+Pro 输出共 **85 个文件**：
 
 - 72 个 `common_files`（公共 Base 运行时，除 Base 专属的 `wanxiang.schema/dict`、7 份未注入词库、T9 三件套、`custom/wanxiang.custom.yaml`、`default.yaml`、`custom_phrase.txt`、`lua/data/chaifen.txt`、opencc 文本源等）；
 - 4 个 `bamboo/variants/wanxiang-pro/` 模板覆盖到目标路径（`default.yaml`、`wanxiang_pro.schema.yaml`、`wanxiang_pro.dict.yaml`、`custom/wanxiang_pro.custom.yaml`）；
-- 7 个部署时注入的词典：`dicts/cuoyin.pro.dict.yaml`、`dicts/diming.pro.dict.yaml`、`dicts/duoyin.pro.dict.yaml`、`dicts/jichu.pro.dict.yaml`、`dicts/mingren.pro.dict.yaml`、`dicts/yiren.pro.dict.yaml`、`dicts/zi.pro.dict.yaml`；
+- 8 个部署时注入的词典：`dicts/cuoyin.pro.dict.yaml`、`dicts/diming.pro.dict.yaml`、`dicts/duoyin.pro.dict.yaml`、`dicts/jichu.pro.dict.yaml`、`dicts/mingren.pro.dict.yaml`、`dicts/yiren.pro.dict.yaml`、`dicts/zi.pro.dict.yaml`、`dicts/BambooUpdate.pro.dict.yaml`；
 - 1 个拆分表：把 `bamboo/chaifen/chaifen_<aux>.txt` 放到 `lua/data/chaifen.txt`。
 
-输入是 main 里的七份 Base 词库与 `bamboo/codes/<aux>.yaml`（**读取 main 内的规范源，不在部署时读 CSV 或 `tools/upstream/aux_go.py`**）。注入规则移植自上游 `aux_go.py`：对词典正文每一行（Tab 分隔），第二列的每个读音字母 token 后追加该汉字在所选辅助码中的码，多个字以 `;` 连接；无辅助码的字/读音保持原样。注释、表头、BOM、换行形态按原行保留；不重新排序、不改词频。例（zrm 探针）：
+输入是 main 里的八份词库（七份核心 Base 词库 + `BambooUpdate` 增量词库）与 `bamboo/codes/<aux>.yaml`（**读取 main 内的规范源，不在部署时读 CSV 或 `tools/upstream/aux_go.py`**）。注入规则移植自上游 `aux_go.py`：对词典正文每一行（Tab 分隔），第二列的每个读音字母 token 后追加该汉字在所选辅助码中的码，多个字以 `;` 连接；无辅助码的字/读音保持原样。注释、表头、BOM、换行形态按原行保留；不重新排序、不改词频。例（zrm 探针）：
 
 ```text
 阿爸	ā;ek bà;fb	716
@@ -79,7 +79,7 @@ Pro 的四模板在九个版本间共用；`custom/wanxiang_pro.custom.yaml` 是
 
 BambooIME 可将 main（仓库 `main` 分支或 zip 解出目录）作为本地数据源：
 
-1. 读 `bamboo/index.yaml`（或等价的 `deploy.load_index`）得到目标与 `auxiliary`；校验 `manifest.json`。也可用最小模型：目标 `wanxiang-base`（直接复制 96 项）或 `wanxiang-pro`（72 common + 4 overlay + 7 生成 + 1 拆分表）。
+1. 读 `bamboo/index.yaml`（或等价的 `deploy.load_index`）得到目标与 `auxiliary`；校验 `manifest.json`。也可用最小模型：目标 `wanxiang-base`（直接复制 96 项）或 `wanxiang-pro`（72 common + 4 overlay + 8 生成 + 1 拆分表）。
 2. 向导里呈现 Base / Pro；选 Pro 再呈现 `auxiliary[*].title`（九项）。
 3. 将准备好的方案文件写入应用管理的 Rime 数据目录（由应用现有的目录选择/权限机制决定）；首次启用 Pro 非自然码时提示或写入辅助码选项。
 4. 之后由 Rime 重新部署。升级前备份旧目录或保留上一版，升级后按 `manifest.json` 或宿主自己的清单核验；不要在运行时热替换正在被 Rime 读取的文件。
@@ -100,7 +100,7 @@ inject_aux_codes(text, aux_map, sep=";", label="") -> (str, warnings)
 ## 4. 升级、回滚与故障处理
 
 - **升级 Base**：重新下载/切换到新 main，比较 `bamboo/index.yaml.version`（仓库版本，如 0.3.0）与 `wanxiang_version`（18.4.3）；按同样目标重新渲染到干净输出后，由宿主替换受管文件并保留用户配置。内置词典可能每日更新而版本号不变；是否采用数据更新由宿主重新校验清单并按受管文件升级决定。
-- **换 Pro 辅助码**：用新的 `--aux` 渲染到干净目录；替换旧的 7 个 `.pro.dict.yaml` 与 `lua/data/chaifen.txt` 以及可能变化的公共文件。用户配置里若已保存旧辅助码选项，需要宿主/用户改成新辅助码。
+- **换 Pro 辅助码**：用新的 `--aux` 渲染到干净目录；替换旧的 8 个 `.pro.dict.yaml` 与 `lua/data/chaifen.txt` 以及可能变化的公共文件。用户配置里若已保存旧辅助码选项，需要宿主/用户改成新辅助码。
 - **回滚**：恢复升级前的目录备份（最简单：保留上一版部署目录/整个 Rime 数据目录备份）；参考部署器不维护状态机、也不自动删除旧文件。
 - **`verify` 报某文件 SHA 不符**：说明目标文件被修改或不是依同一 main 渲染。渲染到新的空目录重新对比；若目标里是用户自定义或 Rime 生成物，不要直接用 verify 的“必须完全一致”结论当作失败，应改为对照宿主受管文件清单处理。
 - **T9i 日志的 `t9_processor` 错误**：是官方 librime 不含该处理器的已知边界，见 `VERIFICATION.md`；不影响 Base/Pro 主方案，也不代表部署器写坏。

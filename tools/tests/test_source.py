@@ -49,12 +49,20 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(index["version"], build.read_version())
         self.assertEqual([t["id"] for t in index["deploy_targets"]],
                          ["wanxiang-base", "wanxiang-pro"])
-        self.assertEqual(len(index["common_files"]), 73)
+        self.assertEqual(len(index["common_files"]), 72)
         self.assertEqual(len(index["base_only_files"]), 24)
-        self.assertEqual(len(index["common_files"]) + len(index["base_only_files"]), 97)
+        self.assertEqual(len(index["common_files"]) + len(index["base_only_files"]), 96)
         self.assertEqual(index["pro_overlay_dir"], "bamboo/variants/wanxiang-pro")
         self.assertEqual(len(index["pro_overlay_files"]), 4)
-        self.assertEqual(len(index["pro_generated_dicts"]), 7)
+        # 7 份内置 Pro 词库 + BambooUpdate.pro（Bamboo 自有词库也按辅助码生成）。
+        self.assertEqual(len(index["pro_generated_dicts"]), 8)
+        self.assertIn(
+            {"source": "dicts/BambooUpdate.dict.yaml", "target": "dicts/BambooUpdate.pro.dict.yaml"},
+            index["pro_generated_dicts"],
+        )
+        self.assertNotIn(
+            "dicts/BambooPopular.dict.yaml", index["common_files"] + index["base_only_files"]
+        )
         self.assertEqual([a["aux"] for a in index["auxiliary"]], list(migrate_aux.SCHEMES))
         # index 里的每个路径都要能在 source 的 Base、Pro 模板或辅助码目录找到。
         for rel in index["common_files"] + index["base_only_files"]:

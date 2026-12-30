@@ -11,10 +11,10 @@
 设计：
   * source 是唯一手工维护分支；main 是生成物，不手工改。
 * main 根目录就是一套完整可用的 Rime 万象 Base 方案（含 dicts/BambooUpdate
-  增量词库与 dicts/BambooPopular 网络新词）；并附带 bamboo/ 资源目录：index.yaml、九套辅助码 YAML/拆分表
+  增量词库；dicts/BambooPopular 网络新词只存在于 extra-dicts 分支与 Release 资产）；并附带 bamboo/ 资源目录：index.yaml、九套辅助码 YAML/拆分表
     和 Pro 四模板。资源路径全部按 main 根目录书写。
-  * 部署时按 bamboo/index.yaml 选择 wanxiang-base 或 wanxiang-pro；Pro 用所选辅助码
-    注入 Base 的七个词库并替换 lua/data/chaifen.txt，不把九套词库提交进 main。
+   * 部署时按 bamboo/index.yaml 选择 wanxiang-base 或 wanxiang-pro；Pro 用所选辅助码
+    注入 Base 的八个词库（七个内置核心词库与 BambooUpdate）并替换 lua/data/chaifen.txt，不把九套词库提交进 main。
 """
 from __future__ import annotations
 
@@ -46,7 +46,6 @@ AUX = ROOT / "sources" / "auxiliary"
 BAMBOO = ROOT / "sources" / "bamboo"
 BAMBOO_UPDATE_ID = "BambooUpdate"
 BAMBOO_POPULAR_ID = "BambooPopular"
-BAMBOO_DICT_IDS = (BAMBOO_UPDATE_ID, BAMBOO_POPULAR_ID)
 TEMPLATES = ROOT / "sources" / "templates"
 LOCK_PATH = ROOT / "upstream.lock.json"
 
@@ -62,7 +61,7 @@ REBUILD_BAMBOO_WORKFLOW_FILE = ".github/workflows/rebuild-bamboo.yml"
 # 仓库自动化文件属于 main 分支，但不属于方案内容：不进清单、zip 与部署结果。
 REPOSITORY_FILES = frozenset({SYNC_WORKFLOW_FILE, RELEASE_DICTS_WORKFLOW_FILE, REBUILD_BAMBOO_WORKFLOW_FILE})
 ZIP_DATE_TIME = (2020, 1, 1, 0, 0, 0)
-PRO_DICT_BASES = ("cuoyin", "diming", "duoyin", "jichu", "mingren", "yiren", "zi")
+PRO_DICT_BASES = ("cuoyin", "diming", "duoyin", "jichu", "mingren", "yiren", "zi", BAMBOO_UPDATE_ID)
 
 # Base 整包相对 Pro 输出缺少的路径（与上游 package_schema_pro 的排除规则一致）。
 # 其中 default.yaml 与 lua/data/chaifen.txt 在 main 中仍属 Base 独有文件/资源。
@@ -154,10 +153,15 @@ def set_dict_version(text: str, label: str) -> str:
     return new_text
 
 
-def add_bamboo_import(text: str, label: str) -> str:
-    """在上游 Rime 词库头的 import_tables 列表末尾、`...` 之前加入增量词库。"""
+def add_bamboo_import(text: str, label: str, pro: bool = False) -> str:
+    """在 Rime 词库头的 import_tables 列表末尾、`...` 之前加入增量词库。
+
+    Base 的 import_tables 直接读取 dicts/BambooUpdate 原始词库；Pro 顶层模板读取
+    部署时由辅助码生成的 dicts/BambooUpdate.pro。
+    """
     if BAMBOO_UPDATE_ID in text:
         raise RuntimeError(f"{label}: 已包含 {BAMBOO_UPDATE_ID}，不再重复插入")
+    target = f"dicts/{BAMBOO_UPDATE_ID}.pro" if pro else f"dicts/{BAMBOO_UPDATE_ID}"
     newline = "\r\n" if "\r\n" in text else "\n"
     lines = text.splitlines(keepends=True)
     in_imports = False
@@ -166,7 +170,7 @@ def add_bamboo_import(text: str, label: str) -> str:
             in_imports = True
             continue
         if in_imports and line.strip() == "...":
-            lines.insert(index, f"  - dicts/{BAMBOO_UPDATE_ID}      # BambooIME 增量词库（非上游万象词库）{newline}")
+            lines.insert(index, f"  - {target}      # BambooIME 增量词库（非上游万象词库）{newline}")
             return "".join(lines)
     raise RuntimeError(f"{label}: 找不到 import_tables 后的 `...`，无法加入增量词库")
 
@@ -245,8 +249,8 @@ def verify_lock_source() -> tuple[dict, List[str]]:
     ref = lock.get("generated_reference", {})
     pro_refs = ref.get("pro_dicts", {})
     for aux in migrate_aux.SCHEMES:
-        if aux not in pro_refs or len(pro_refs[aux]) != 7:
-            errors.append(f"upstream.lock.json generated_reference.pro_dicts 缺少 {aux} 的 7 个词库 SHA-256")
+        if aux not in pro_refs or len(pro_refs[aux]) != len(PRO_DICT_BASES):
+            errors.append(f"upstream.lock.json generated_reference.pro_dicts 缺少 {aux} 的 {len(PRO_DICT_BASES)} 个词库 SHA-256")
         cha = AUX / "chaifen" / f"chaifen_{aux}.txt"
         if cha.is_file() and ref.get("chaifen", {}).get(aux) != sha256_file(cha):
             errors.append(f"chaifen/chaifen_{aux}.txt 的 SHA-256 与 generated_reference 不一致")
@@ -301,7 +305,7 @@ def build_index(lock: dict) -> dict:
         raise RuntimeError("Base 独有文件与公共文件重叠: " + ", ".join(overlap))
     common_files = sorted(
         (base_rels - BASE_ONLY_FILES)
-        | {f"dicts/{dict_id}.dict.yaml" for dict_id in BAMBOO_DICT_IDS}
+        | {f"dicts/{BAMBOO_UPDATE_ID}.dict.yaml"}
     )
     aux_entries = []
     for item in src_index["variants"]:
@@ -395,12 +399,11 @@ def build_main(out: Path, lock: dict) -> dict:
         wanxiang_dict,
         add_bamboo_import(wanxiang_dict.read_bytes().decode("utf-8"), "wanxiang.dict.yaml"),
     )
-    for dict_id in BAMBOO_DICT_IDS:
-        bamboo_src = (BAMBOO / f"{dict_id}.dict.yaml").read_bytes().decode("utf-8")
-        write_text(
-            out / "dicts" / f"{dict_id}.dict.yaml",
-            set_dict_version(bamboo_src, f"{dict_id}.dict.yaml"),
-        )
+    bamboo_src = (BAMBOO / f"{BAMBOO_UPDATE_ID}.dict.yaml").read_bytes().decode("utf-8")
+    write_text(
+        out / "dicts" / f"{BAMBOO_UPDATE_ID}.dict.yaml",
+        set_dict_version(bamboo_src, f"{BAMBOO_UPDATE_ID}.dict.yaml"),
+    )
     # 3) 四份 Pro 模板放到 bamboo/variants/wanxiang-pro；其中 pro 词库入口加 Bamboo 导入。
     for src in sorted(PRO.rglob("*")):
         if not src.is_file():
@@ -410,7 +413,7 @@ def build_main(out: Path, lock: dict) -> dict:
         if rel == "wanxiang_pro.dict.yaml":
             write_text(
                 dst,
-                add_bamboo_import(src.read_bytes().decode("utf-8"), f"{PRO_OVERLAY_DIR}/wanxiang_pro.dict.yaml"),
+                add_bamboo_import(src.read_bytes().decode("utf-8"), f"{PRO_OVERLAY_DIR}/wanxiang_pro.dict.yaml", pro=True),
             )
         else:
             copy_file(src, dst)

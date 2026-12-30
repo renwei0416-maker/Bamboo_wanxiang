@@ -60,12 +60,12 @@ class MainDeployTests(unittest.TestCase):
     def test_main_manifest_and_layout(self):
         self.assertEqual(self.manifest["format"], build.FORMAT_MANIFEST)
         self.assertEqual(self.manifest["version"], self.version)
-        self.assertEqual(len(self.manifest["files"]), 125)
+        self.assertEqual(len(self.manifest["files"]), 124)
         listed = {entry["path"] for entry in self.manifest["files"]}
         for required in (
             "README.md", "NOTICE.md", "LICENSE", ".gitattributes", ".gitignore",
             "bamboo/index.yaml", "default.yaml", "wanxiang.schema.yaml",
-            "wanxiang_t9.schema.yaml", "dicts/BambooUpdate.dict.yaml", "dicts/BambooPopular.dict.yaml",
+            "wanxiang_t9.schema.yaml", "dicts/BambooUpdate.dict.yaml",
             "bamboo/codes/zrm.yaml", "bamboo/chaifen/chaifen_zrm.txt",
             "bamboo/variants/wanxiang-pro/default.yaml",
             "bamboo/variants/wanxiang-pro/wanxiang_pro.schema.yaml",
@@ -73,6 +73,7 @@ class MainDeployTests(unittest.TestCase):
         ):
             self.assertIn(required, listed)
         for forbidden in ("AGENTS.md", "docs/ARCHITECTURE.md", "tools/deploy.py",
+                          "dicts/BambooPopular.dict.yaml",
                           "bundle/bundle.json", "manifest.json"):
             self.assertNotIn(forbidden, listed)
         for entry in self.manifest["files"]:
@@ -114,7 +115,7 @@ class MainDeployTests(unittest.TestCase):
             "base": deploy.build_plan(self.main_dir, self.index, "wanxiang-base"),
             "pro": deploy.build_plan(self.main_dir, self.index, "wanxiang-pro", aux="zrm"),
         }
-        self.assertEqual(len(plans["base"]), 97)
+        self.assertEqual(len(plans["base"]), 96)
         self.assertEqual(len(plans["pro"]), 85)
         self.assertEqual({item["dest"] for item in plans["base"]},
                          set(self.index["common_files"]) | set(self.index["base_only_files"]))
@@ -130,7 +131,7 @@ class MainDeployTests(unittest.TestCase):
         self.assertEqual(info["kind"], "base")
         self.assertEqual(info["target"], "wanxiang-base")
         self.assertEqual(info["version"], self.version)
-        self.assertEqual(info["files"], 97)
+        self.assertEqual(info["files"], 96)
         self.assertEqual(info["warnings"], 0)
         self.assertEqual(deploy.verify(self.main_dir, "wanxiang-base", out), [])
         default_text = (out / "default.yaml").read_text(encoding="utf-8")
@@ -147,8 +148,9 @@ class MainDeployTests(unittest.TestCase):
         self.assertTrue(bamboo.is_file() and bamboo.stat().st_size > 0)
         self.assertIn(f'version: "{self.version}"', bamboo.read_text(encoding="utf-8"))
         popular = out / "dicts" / "BambooPopular.dict.yaml"
-        self.assertTrue(popular.is_file() and popular.stat().st_size > 0)
-        self.assertIn(f'version: "{self.version}"', popular.read_text(encoding="utf-8"))
+        # BambooPopular 不再随 main/Base 发布；它只作为 Release 资产由客户端按需下载。
+        self.assertFalse(popular.exists())
+        self.assertNotIn("BambooPopular", (out / "wanxiang.dict.yaml").read_text(encoding="utf-8"))
         self.assertTrue((out / "custom" / "wanxiang.custom.yaml").is_file())
         for metadata in ("bamboo", "index.yaml", "manifest.json", "codes", "chaifen", "variants"):
             self.assertFalse((out / metadata).exists(), metadata)
@@ -171,13 +173,19 @@ class MainDeployTests(unittest.TestCase):
         self.assertTrue((out / "custom" / "wanxiang_pro.custom.yaml").is_file())
         self.assertFalse((out / "custom" / "wanxiang.custom.yaml").exists())
         pro_dict = (out / "wanxiang_pro.dict.yaml").read_text(encoding="utf-8")
-        self.assertRegex(pro_dict, r"(?m)^\s*-\s*dicts/BambooUpdate\b")
+        self.assertRegex(pro_dict, r"(?m)^\s*-\s*dicts/BambooUpdate\.pro\b")
+        self.assertNotRegex(pro_dict, r"(?m)^\s*-\s*dicts/BambooUpdate\s*(?:#|$)")
         self.assertNotRegex(pro_dict, r"(?m)^\s*-\s*dicts/BambooPopular\b")
-        for name in ("BambooUpdate", "BambooPopular"):
-            self.assertTrue((out / "dicts" / f"{name}.dict.yaml").is_file(), name)
-        for name in ("cuoyin", "diming", "duoyin", "jichu", "mingren", "yiren", "zi"):
+        self.assertTrue((out / "dicts" / "BambooUpdate.dict.yaml").is_file())
+        self.assertFalse((out / "dicts" / "BambooPopular.dict.yaml").exists())
+        self.assertNotIn("BambooPopular", pro_dict)
+        for name in ("cuoyin", "diming", "duoyin", "jichu", "mingren", "yiren", "zi", "BambooUpdate"):
             self.assertTrue((out / "dicts" / f"{name}.pro.dict.yaml").is_file(), name)
-            self.assertFalse((out / "dicts" / f"{name}.dict.yaml").exists(), name)
+            if name != "BambooUpdate":
+                self.assertFalse((out / "dicts" / f"{name}.dict.yaml").exists(), name)
+        # Pro 顶层导入 .pro 后，生成词库包含按辅助码刷写的 BambooUpdate。
+        bamboo_pro = (out / "dicts" / "BambooUpdate.pro.dict.yaml").read_text(encoding="utf-8")
+        self.assertIn("Bamboo", bamboo_pro)
         ref = self.lock["generated_reference"]
         for rel, expected in ref["pro_dicts"]["zrm"].items():
             self.assertEqual(deploy.sha256_file(out / Path(*rel.split("/"))), expected, rel)

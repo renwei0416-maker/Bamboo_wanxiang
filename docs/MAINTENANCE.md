@@ -55,7 +55,7 @@ python tools\sync_dicts.py apply --cache build\tmp\sync-data --out build\tmp\syn
 
 `.github/workflows/release-dicts.yml` 在 GitHub 的 `source` 上下文运行：每日 cron 20:17 UTC（约北京时间 04:17，位于 03:43 的同步之后）、`workflow_dispatch`（可带 `dry_run`），以及 `sync-dicts` 成功完成后的 `workflow_run`。工作流把 `origin/main` 与 `origin/extra-dicts` 用 `git archive` 导出到 runner 临时目录，不切换工作树；运行全部单元测试后执行 `tools/release_dicts.py publish --main-dir <main> --extra-dir <extra-dicts> --target-commit <main 提交>`，非 dry-run 再执行 `check --legacy-clean`：
 
-1. 输入为 `main` 的 11 份内置词典（`dicts/<id>.dict.yaml`）与 `extra-dicts` 的 `catalog.json`、7 份扩展词典、`LICENSE`、`NOTICE.md`；上游 commit 与 `synced_at` 取自 `catalog.json`，并与 `main` 的 `README.md` 快照核对。词库资产为上游原字节，清单为 `wanxiang-dicts.json`（`bamboo.wanxiang.dicts-manifest/1`）。
+1. 输入为 `main` 的 11 份内置词典（`dicts/<id>.dict.yaml`）与 `BambooUpdate.dict.yaml`、`extra-dicts` 的 `catalog.json`、7 份扩展词典与 `BambooPopular.dict.yaml`，以及 `main` 的 `LICENSE`、`NOTICE.md`；`BambooPopular` 只从 `extra-dicts` 读取（`main` 出现 `BambooPopular.dict.yaml` 会按白名单外文件被拒绝）。上游 commit 与 `synced_at` 取自 `catalog.json`，并与 `main` 的 `README.md` 快照核对。词库资产为上游原字节或 BambooIME 自有加工字节，清单为 `wanxiang-dicts.json`（`bamboo.wanxiang.dicts-manifest/2`）。
 2. 每个平台单独比较：同名资产已存在且 SHA-256 与候选一致时跳过上传；缺失或不一致时先删除同名旧资产，再上传新字节。清单比较忽略 `generated_at`；双端清单仅时间戳不同视为一致，不互相覆盖。全部资产、许可文件与清单内容一致时 no-op：不创建 Release、不删除资产、不改清单。
 3. 发布顺序为先全部字典资产与 `LICENSE`、`NOTICE.md`，逐个经匿名回读校验后，最后更新两端清单。上传中途失败时重跑只补齐缺失或损坏项；清单更新前失败时旧清单可能指向被替换的同名词库，客户端 SHA-256 校验失败后重试。
 4. 内容变化导致清单更新时 `generated_at` 取发布时刻；候选与已发布清单除 `generated_at` 外完全相同时，保留已发布清单字节。`--dry-run` 只读取两端并打印计划，不创建 Release、不删资产、不改清单。
@@ -70,6 +70,10 @@ python tools\release_dicts.py publish --main-dir build\tmp\main-tree --extra-dir
 ```
 
 字段、URL、缓存策略与客户端校验约定见 [`EXTRA_RELEASES.md`](EXTRA_RELEASES.md)。
+
+## 合并 BambooIME 词库源后重建（自动）
+
+`.github/workflows/rebuild-bamboo.yml` 在 `source` 的 `sources/bamboo/BambooUpdate.dict.yaml` 或 `sources/bamboo/BambooPopular.dict.yaml` 变化时（以及 `workflow_dispatch`）运行：重建 `main` 与 `extra-dicts`（`main` 含 `dicts/BambooUpdate.dict.yaml`、不含 `dicts/BambooPopular.dict.yaml`；`extra-dicts` 只刷新 `BambooPopular.dict.yaml` 与 `catalog.json`），双推 GitHub/CNB，随后由 `release-dicts` 的 `workflow_run` 触发滚动 Release 更新。它不触发上游词典同步。
 
 ## 升级上游（rime-wanxiang 新标签）
 
@@ -91,7 +95,7 @@ python tools\release_dicts.py publish --main-dir build\tmp\main-tree --extra-dir
 - `source` 分支项目版本号：`sources/bamboo/version.txt`（当前 `0.3.0`），人工 bump；每日词库同步不改变它。
 - `main` 分支内容版本：同一版本，出现在 `bamboo/index.yaml.version`、`manifest.json.version`、main 的 `README.md`。
 - 上游方案版本：`sources/upstream/base/version.txt`（当前 `18.4.3`），`bamboo/index.yaml.wanxiang_version`。上游数据另由 `upstream.lock.json.dicts_snapshot` 锁定 commit。
-- 成品 zip：`dist/Bamboo_wanxiang-<version>.zip`，顶点目录 `Bamboo_wanxiang-<version>/`、固定时间戳与条目顺序，内含 125 个条目；main 目录物理上有 126 文件，其中 `.github/` 自动化 workflow 不进 zip，`manifest.json` 不收 workflow 与自身。`verify --full` 只验证目录/full 内容，不会顺带验证 zip；打包后应再做一次解压与清单核对（见 VERIFICATION）。
+- 成品 zip：`dist/Bamboo_wanxiang-<version>.zip`，顶点目录 `Bamboo_wanxiang-<version>/`、固定时间戳与条目顺序，内含 125 个条目；main 目录（不含 `.github/`）物理上有 125 文件（含 `manifest.json` 自身），`.github/workflows/` 下 3 个自动化文件不进 zip，`manifest.json` 记 124 条（不收 workflow 与自身）。`verify --full` 只验证目录/full 内容，不会顺带验证 zip；打包后应再做一次解压与清单核对（见 VERIFICATION）。
 
 ## 编码与文件约定
 
