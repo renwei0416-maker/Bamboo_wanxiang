@@ -3,7 +3,7 @@
 本分支**不是第二套方案，也不是独立可用的输入方案**；它只是 BambooIME 维护的 8 份可选词库数据：七份从上游同步的分类词库（默认不被任何方案启用），以及一份由 BambooIME 生成的搜狗网络新词 `BambooPopular`。要安装完整方案，请使用 `main` 分支或它的 zip；需要额外分类词库时再按需选用这里的文件。
 
 - 上游数据：`amzxyz/rime-wanxiang-data` 分支 `wanxiang`。
-- 本次时点：commit `eec6c4d597d86b2eddf7df744e94e83a42921a6d`，同步记录时间 `2026-12-29T12:39:46Z`（UTC）。
+- 本次时点：commit `eec6c4d597d86b2eddf7df744e94e83a42921a6d`，同步记录时间 `2027-01-01T00:55:51Z`（UTC）。
 - 七份上游分类词库与上游 `dicts/<id>.dict.yaml` **逐字节相同**；本分支不修改这些文件的词条、拼音、权重、排序方式或词头。
 - `dicts/BambooPopular.dict.yaml` 不是上游原样文件：它由 `tools/sync_sogou.py` 从 `ASC8384/SogouPopularDict`（MIT）的累计词表生成，保留词条的词面、拼音与顺序不变，按本仓库内置全拼词库去重，并重写文件头。它只在 `extra-dicts` 分支提供，`main` 分支与 zip 不包含该文件；来源与许可见 [`NOTICE.md`](NOTICE.md)。
 - 具体清单、中文名称、路径、字节数与 SHA-256 以 [`catalog.json`](catalog.json) 为准；本说明不另行复制文件清单。

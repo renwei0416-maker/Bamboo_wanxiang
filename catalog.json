@@ -5,7 +5,7 @@
   "ref": "wanxiang",
   "upstream_repository": "amzxyz/rime-wanxiang-data",
   "upstream_commit": "eec6c4d597d86b2eddf7df744e94e83a42921a6d",
-  "synced_at": "2026-12-29T12:39:46Z",
+  "synced_at": "2027-01-01T00:55:51Z",
   "license": "CC-BY-4.0",
   "dicts": [
     {
@@ -61,8 +61,8 @@
       "id": "BambooPopular",
       "name": "搜狗网络新词",
       "path": "dicts/BambooPopular.dict.yaml",
-      "size": 4701391,
-      "sha256": "55400e09a6adb4fade0caa3b01141f1ca2da9e93e68fc5f2efb94f509d3470cc"
+      "size": 4710918,
+      "sha256": "e3b7af47c6a6a29acf244f42d9226c6c98b93e66135b15b662325168e709e7ae"
     }
   ]
 }
