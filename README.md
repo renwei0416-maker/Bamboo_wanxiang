@@ -4,7 +4,7 @@
 
 - **方案版本**：Bamboo_wanxiang `0.3.0`
 - **万象基准**：上游 `amzxyz/rime-wanxiang` v18.4.3（`18.4.3`，commit `a163bd276ce96b569d9b3b76402460dd68f6ae26`）
-- **内置词库快照**：`rime-wanxiang-data` `eec6c4d597d86b2eddf7df744e94e83a42921a6d`（`2026-12-29` 同步）
+- **内置词库快照**：`rime-wanxiang-data` `eec6c4d597d86b2eddf7df744e94e83a42921a6d`（`2027-01-01` 同步）
 - **许可证**：上游 CC BY 4.0，见 [NOTICE.md](NOTICE.md) 与 [LICENSE](LICENSE)
 
 ## 直接部署 Base
